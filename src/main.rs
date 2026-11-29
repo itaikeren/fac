@@ -34,7 +34,7 @@ Runs your shell ($SHELL: zsh, bash or fish) with autocomplete.
                      block to your shell's startup file (~/.zshrc and
                      ~/.zprofile; bash: your login file and ~/.bashrc; fish:
                      conf.d/00-fac.fish);
-                     --terminals terminal,iterm2,ghostty,vscode,zed or all
+                     --terminals terminal,iterm2,ghostty,rex,vscode,zed or all
                      sets them without asking, --shell picks the shell
   enable, disable    turn that block on or off; it keeps your choices
   uninstall          remove the block from every startup file it is in

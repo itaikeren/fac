@@ -9,6 +9,7 @@ fac draws its popup inside the terminal, so it works the same in each of these. 
 | VS Code | 1.104.3 | No synchronized output in this version; drawn as in Terminal.app. |
 | Zed | 1.25.2 | With Zed's default font the popup's description line is not italic: Zed draws no italic there. |
 | Ghostty | libghostty 1.3.2-dev | Synchronized output. |
+| Rex | 0.1.0-preview.25 | Built on Ghostty; fac treats it as Ghostty. |
 
 fac steps aside in Warp, which has its own autocomplete.
 

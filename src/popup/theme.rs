@@ -121,7 +121,7 @@ impl Theme {
     }
 
     /// `COLORTERM` `truecolor` or `24bit` means true colour. Without it, so
-    /// does a terminal measured drawing true colour: all five measured kinds
+    /// does a terminal measured drawing true colour: every measured kind
     /// (findings.md's display rows). An unknown one gets 256 colours.
     pub fn depth_from_env(colorterm: Option<&str>, kind: TermKind) -> ColorDepth {
         match (colorterm, kind) {
@@ -132,7 +132,8 @@ impl Theme {
                 | TermKind::Iterm2
                 | TermKind::Vscode
                 | TermKind::Zed
-                | TermKind::Ghostty,
+                | TermKind::Ghostty
+                | TermKind::Rex,
             ) => ColorDepth::TrueColor,
             (_, TermKind::Unknown) => ColorDepth::Ansi256,
         }
@@ -217,6 +218,7 @@ mod tests {
             TermKind::Vscode,
             TermKind::Zed,
             TermKind::Ghostty,
+            TermKind::Rex,
         ] {
             assert_eq!(
                 Theme::depth_from_env(None, kind),

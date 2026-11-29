@@ -120,7 +120,7 @@ const FISH_FILE: &str = "fish/conf.d/00-fac.fish";
 /// The name fish's file had before.
 const OLD_FISH_FILE: &str = "fish/conf.d/fac.fish";
 
-const USAGE: &str = "usage: fac init [--terminals terminal,iterm2,ghostty,vscode,zed | all] [--shell zsh|bash|fish]";
+const USAGE: &str = "usage: fac init [--terminals terminal,iterm2,ghostty,rex,vscode,zed | all] [--shell zsh|bash|fish]";
 
 /// The user's home from the password database.
 pub fn passwd_home() -> Option<PathBuf> {
@@ -453,7 +453,7 @@ fn parse_terminals(list: &str) -> Result<Vec<TermKind>, String> {
             Some(kind) => out.push(kind),
             None => {
                 return Err(format!(
-                    "unknown terminal {id:?}: --terminals takes terminal, iterm2, ghostty, vscode, zed or all"
+                    "unknown terminal {id:?}: --terminals takes terminal, iterm2, ghostty, rex, vscode, zed or all"
                 ));
             }
         }

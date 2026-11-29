@@ -145,7 +145,7 @@ fn shell(kind: ShellKind) -> PathBuf {
 // --- the terminal test against ident.rs -----------------------------------
 
 /// Values each of the three variables takes in the agreement test.
-const TERM_PROGRAMS: [Option<&str>; 12] = [
+const TERM_PROGRAMS: [Option<&str>; 14] = [
     None,
     Some(""),
     Some("Apple_Terminal"),
@@ -153,6 +153,8 @@ const TERM_PROGRAMS: [Option<&str>; 12] = [
     Some("vscode"),
     Some("zed"),
     Some("ghostty"),
+    Some("rex"),
+    Some("Rex"),
     Some("WarpTerminal"),
     Some("tmux"),
     Some("Apple_terminal"),
@@ -221,11 +223,12 @@ fn agreement_script(kind: ShellKind, ticked: &[TermKind]) -> String {
 #[test]
 fn the_terminal_test_agrees_with_ident() {
     let dir = Dir::new("agree");
-    let sets: [&[TermKind]; 6] = [
+    let sets: [&[TermKind]; 7] = [
         &KNOWN,
         &[],
         &[TermKind::Apple, TermKind::Ghostty],
         &[TermKind::Iterm2],
+        &[TermKind::Rex],
         &[TermKind::Zed],
         &[TermKind::Vscode, TermKind::Iterm2],
     ];

@@ -13,28 +13,32 @@ pub enum TermKind {
     Zed,
     /// Ghostty, and terminals built on it.
     Ghostty,
+    /// Rex, built on Ghostty.
+    Rex,
     Unknown,
 }
 
 /// Each measured terminal's `TERM_PROGRAM`. One table for [`detect`] and
 /// for the shell test that `fac init` writes into the startup files
 /// (`src/init/block.rs`), so the two tell terminals apart the same way.
-pub const TERM_PROGRAMS: [(&str, TermKind); 5] = [
+pub const TERM_PROGRAMS: [(&str, TermKind); 6] = [
     ("Apple_Terminal", TermKind::Apple),
     ("iTerm.app", TermKind::Iterm2),
     ("vscode", TermKind::Vscode),
     ("zed", TermKind::Zed),
     ("ghostty", TermKind::Ghostty),
+    ("rex", TermKind::Rex),
 ];
 
 /// `LC_TERMINAL` in iTerm2 (which also survives in some of its children).
 pub const LC_TERMINAL_ITERM2: &str = "iTerm2";
 
 /// The terminals `fac init` lists, in its order.
-pub const KNOWN: [TermKind; 5] = [
+pub const KNOWN: [TermKind; 6] = [
     TermKind::Apple,
     TermKind::Iterm2,
     TermKind::Ghostty,
+    TermKind::Rex,
     TermKind::Vscode,
     TermKind::Zed,
 ];
@@ -46,6 +50,7 @@ impl TermKind {
             TermKind::Apple => "terminal",
             TermKind::Iterm2 => "iterm2",
             TermKind::Ghostty => "ghostty",
+            TermKind::Rex => "rex",
             TermKind::Vscode => "vscode",
             TermKind::Zed => "zed",
             TermKind::Unknown => "unknown",
@@ -58,6 +63,7 @@ impl TermKind {
             TermKind::Apple => "Terminal.app",
             TermKind::Iterm2 => "iTerm2",
             TermKind::Ghostty => "Ghostty",
+            TermKind::Rex => "Rex",
             TermKind::Vscode => "VS Code",
             TermKind::Zed => "Zed",
             TermKind::Unknown => "an unknown terminal",
@@ -115,6 +121,7 @@ mod tests {
             ("vscode", TermKind::Vscode),
             ("zed", TermKind::Zed),
             ("ghostty", TermKind::Ghostty),
+            ("rex", TermKind::Rex),
         ] {
             assert_eq!(detect(Some(name), None, None), kind, "{name}");
         }
@@ -158,6 +165,7 @@ mod tests {
             "Apple_terminal",
             "iTerm2",
             "Ghostty",
+            "Rex",
         ] {
             assert_eq!(detect(Some(name), None, None), TermKind::Unknown, "{name}");
         }

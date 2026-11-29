@@ -15,7 +15,7 @@ fac is a replacement for Fig's autocomplete, which stopped working. It keeps wha
 
 - ⚡ **Fast:** the popup is on screen about 3 ms after your keypress.
 - 🧠 **Knows your commands:** about 700 of them, AI coding tools included.
-- 🖥️ **Every terminal:** Terminal.app, iTerm2, Ghostty, VS Code and Zed.
+- 🖥️ **Every terminal:** Terminal.app, iTerm2, Ghostty, Rex, VS Code and Zed.
 - 🐚 **zsh, bash and fish.**
 - 🎨 **Fits your terminal's colours,** dark or light.
 - 🧩 **Add your own commands** in a few lines.
@@ -84,7 +84,7 @@ The line at the bottom of the popup describes the selected suggestion.
 - **Knows your commands.** About 700 commands out of the box (git, npm, docker, kubectl, brew, cargo, ssh and many more), with their subcommands, options and arguments, and the AI coding tools Fig never had: Claude Code, Codex, Gemini CLI and others. Live suggestions where it counts: your git branches, your `package.json` scripts, your Docker containers.
 - **Falls back gracefully.** For a command fac has no description of, it asks your shell's own completion system, then offers history and files.
 - **Finds what you mean.** Suggestions that start with what you typed come first, close (fuzzy) matches below them, and the things you pick most recently rise to the top.
-- **Every terminal.** Terminal.app, iTerm2, Ghostty, VS Code and Zed. The popup is drawn inside the terminal itself, so it looks and behaves the same everywhere.
+- **Every terminal.** Terminal.app, iTerm2, Ghostty, Rex, VS Code and Zed. The popup is drawn inside the terminal itself, so it looks and behaves the same everywhere.
 - **zsh, bash and fish.** The same popup and keys in all three, including vi mode, paste, and text in any language (Hebrew, emoji).
 - **Fits your terminal's colours.** The popup reads your terminal's background and accent colour, so it matches light and dark themes with no setup. Or make your own theme.
 - **Your own commands.** Describe your own tools in a few lines of TypeScript, JavaScript or JSON, and they are live at your next prompt.

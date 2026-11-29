@@ -8,7 +8,7 @@ use crate::term::ident::TermKind;
 /// DECRQM `?2026` (synchronized output), OSC 11 `?` (background colour),
 /// OSC 4 `?` for ANSI colours 2–6 (green, yellow, blue, magenta, cyan), CPR
 /// and DA1, in that order. Terminals answer in order, so the DA1 reply means
-/// every reply that is coming has come. All five measured terminals answer
+/// every reply that is coming has come. All measured terminals answer
 /// every index of a combined OSC 4 (findings.md); the queries are kept
 /// separate on purpose, for terminals that were not measured.
 pub const PROBE: &[u8] = b"\x1b[?2026$p\x1b]11;?\x1b\\\
@@ -228,6 +228,7 @@ mod tests {
             TermKind::Vscode,
             TermKind::Zed,
             TermKind::Ghostty,
+            TermKind::Rex,
             TermKind::Unknown,
         ] {
             assert_eq!(probe_for(kind), PROBE, "{kind:?}");
