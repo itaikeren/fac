@@ -1,6 +1,6 @@
 [package]
 name = "fac-cli"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.99"
 description = "Fig-style autocomplete for the macOS terminal: a popup of subcommands, options, files and history drawn inside any terminal"

@@ -1,4 +1,4 @@
-// From gemini --help and the help of each subcommand, Gemini CLI 0.66.0, 2026-11-02.
+// From gemini --help and the help of each subcommand, Gemini CLI 0.71.1, 2026-11-29.
 export default {
   name: "gemini",
   subcommands: [
@@ -6,8 +6,76 @@ export default {
       name: "mcp",
       description: "Manage MCP servers",
       subcommands: [
-        {name: "add", description: "Add a server"},
-        {name: "remove", description: "Remove a server"},
+        {
+          name: "add",
+          description: "Add a server",
+          options: [
+            {
+              name: ["-s", "--scope"],
+              description: "Configuration scope (user or project)",
+              args: {name: "scope", suggestions: ["user", "project"]},
+            },
+            {
+              name: ["-t", "--transport", "--type"],
+              description: "Transport type (stdio, sse, http)",
+              args: {name: "transport", suggestions: ["stdio", "sse", "http"]},
+            },
+            {
+              name: ["-e", "--env"],
+              description: "Set environment variables (e.g. -e KEY=value)",
+              args: {name: "env"},
+            },
+            {
+              name: ["-H", "--header"],
+              description: "Set HTTP headers for SSE and HTTP transports (e.g. -H \"X-Api-Key: abc123\" -H \"Authorization: Bearer abc123\")",
+              args: {name: "header"},
+            },
+            {
+              name: "--timeout",
+              description: "Set connection timeout in milliseconds",
+              args: {name: "timeout"},
+            },
+            {
+              name: "--trust",
+              description: "Trust the server (bypass all tool call confirmation prompts)",
+            },
+            {
+              name: "--description",
+              description: "Set the description for the server",
+              args: {name: "description"},
+            },
+            {
+              name: "--include-tools",
+              description: "A comma-separated list of tools to include",
+              args: {name: "include-tools"},
+            },
+            {
+              name: "--exclude-tools",
+              description: "A comma-separated list of tools to exclude",
+              args: {name: "exclude-tools"},
+            },
+          ],
+          args: [
+            {name: "name", description: "Name of the server"},
+            {
+              name: "commandOrUrl",
+              description: "Command (stdio) or URL (sse, http)",
+              suggestions: ["sse", "http"],
+            },
+          ],
+        },
+        {
+          name: "remove",
+          description: "Remove a server",
+          options: [
+            {
+              name: ["-s", "--scope"],
+              description: "Configuration scope (user or project)",
+              args: {name: "scope", suggestions: ["user", "project"]},
+            },
+          ],
+          args: {name: "name", description: "Name of the server"},
+        },
         {name: "list", description: "List all configured MCP servers"},
         {
           name: "enable",
@@ -112,19 +180,7 @@ export default {
               description: "The path to create the extension in.",
               template: "filepaths",
             },
-            {
-              name: "template",
-              description: "The boilerplate template to use.",
-              suggestions: [
-                "custom-commands",
-                "exclude-tools",
-                "hooks",
-                "mcp-server",
-                "policies",
-                "skills",
-                "themes-example",
-              ],
-            },
+            {name: "template", description: "The boilerplate template to use."},
           ],
         },
         {
@@ -161,6 +217,7 @@ export default {
           name: "list",
           description: "Lists discovered agent skills.",
           options: [{name: "--all", description: "Show all skills, including built-in ones."}],
+          args: {name: "--all", isOptional: true},
         },
         {
           name: "enable",
@@ -300,6 +357,17 @@ export default {
         },
       ],
     },
+    {
+      name: "models",
+      description: "Manage or list Gemini models.",
+      options: [
+        {
+          name: ["-o", "--output-format"],
+          description: "The format of the CLI output.",
+          args: {name: "output-format", suggestions: ["text", "json"]},
+        },
+      ],
+    },
   ],
   options: [
     {
@@ -325,22 +393,25 @@ export default {
       args: {name: "worktree"},
     },
     {name: ["-s", "--sandbox"], description: "Run in sandbox?"},
-    {name: ["-y", "--yolo"], description: "Automatically accept all actions"},
+    {
+      name: ["-y", "--yolo"],
+      description: "Automatically accept all actions (aka YOLO mode, see https://www.youtube.com/watch?v=xvFZjo5PgG0 for more details)?",
+    },
     {
       name: "--approval-mode",
-      description: "Set the approval mode: default",
+      description: "Set the approval mode: default (prompt for approval), auto_edit (auto-approve edit tools), yolo...",
       args: {name: "approval-mode", suggestions: ["default", "auto_edit", "yolo", "plan"]},
     },
     {
       name: "--policy",
       description: "Additional policy files or directories to load (comma-separated or multiple --policy)",
-      args: {name: "policy", template: "filepaths"},
+      args: {name: "policy"},
       isRepeatable: true,
     },
     {
       name: "--admin-policy",
       description: "Additional admin policy files or directories to load (comma-separated or multiple --admin-policy)",
-      args: {name: "admin-policy", template: "filepaths"},
+      args: {name: "admin-policy"},
       isRepeatable: true,
     },
     {name: "--acp", description: "Starts the agent in ACP mode"},
@@ -355,7 +426,7 @@ export default {
     },
     {
       name: "--allowed-tools",
-      description: "[DEPRECATED: Use Policy Engine instead See https://geminicli.com/docs/core/policy-engine] Tools that are...",
+      description: "[DEPRECATED: Use Policy Engine instead See https://geminicli.com/docs/core/policy-engine] Tools...",
       args: {name: "allowed-tools"},
     },
     {
@@ -364,6 +435,7 @@ export default {
       args: {name: "extensions"},
     },
     {name: ["-l", "--list-extensions"], description: "List all available extensions and exit."},
+    {name: "--list-models", description: "List available Gemini models and exit."},
     {
       name: ["-r", "--resume"],
       description: "Resume a previous session. Use \"latest\" for most recent or index number (e.g. --resume 5)",
@@ -402,7 +474,7 @@ export default {
     },
     {
       name: "--raw-output",
-      description: "Disable sanitization of model output (e.g. allow ANSI escape sequences)",
+      description: "Disable sanitization of model output (e.g. allow ANSI escape sequences).",
     },
     {
       name: "--accept-raw-output-risk",

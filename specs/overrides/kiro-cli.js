@@ -1,4 +1,4 @@
-// From kiro-cli --help and the help of each subcommand, kiro-cli 2.37.1, 2026-11-02.
+// From kiro-cli --help and the help of each subcommand, kiro-cli 3.7.1, 2026-11-29.
 export default {
   name: "kiro-cli",
   subcommands: [
@@ -188,14 +188,17 @@ export default {
           description: "Require all enabled MCP servers to start successfully; exit with code 3 if any fail",
         },
         {name: "--tui", description: "Use the new terminal UI"},
-        {name: ["--legacy-ui", "--classic"], description: "Use the legacy harness"},
+        {
+          name: ["--legacy-ui", "--classic"],
+          description: "Show the Classic upgrade prompt (Classic no longer runs)",
+        },
         {
           name: "--agent-engine",
-          description: "Agent engine to use: \"v1\", \"v2\" (default), or \"v3\"",
+          description: "Agent engine to use: \"v1\", \"v2\", or \"v3\"",
           args: {name: "engine", suggestions: ["v2", "v1", "v3"]},
         },
         {name: "--v3", description: "Launch the next generation Kiro agent"},
-        {name: "--v2", description: "Use the V2 agent engine (the pre-3.0 default)"},
+        {name: "--v2", description: "Use the V2 agent engine"},
         {
           name: "--mode",
           description: "Mode to use with the V3 agent: \"default\" or \"spec\"",
@@ -402,6 +405,29 @@ export default {
             },
             {name: "--disabled", description: "Whether the server should be disabled (not loaded)"},
             {name: "--force", description: "Overwrite an existing server with the same name"},
+            {
+              name: "--oauth-mode",
+              description: "How the Kiro agent gets the server's access token: enterprise uses only the organization sign-in...",
+              args: {
+                name: "oauth_mode",
+                suggestions: [
+                  {name: "browser", description: "A browser sign-in to the server"},
+                  {
+                    name: "enterprise",
+                    description: "The organization sign-in (Enterprise-Managed Authorization) only; never a browser",
+                  },
+                  {
+                    name: "auto",
+                    description: "The organization sign-in when the server supports it, otherwise a browser sign-in",
+                  },
+                ],
+              },
+            },
+            {
+              name: "--oauth-client-id",
+              description: "Kiro's client ID at the server's authorization server, for a server whose owner issued one instead...",
+              args: {name: "oauth_client_id"},
+            },
           ],
         },
         {
@@ -435,6 +461,52 @@ export default {
           name: "status",
           description: "Get the status of a configured server",
           options: [{name: "--name", args: {name: "name"}}],
+        },
+        {
+          name: "idp",
+          description: "Set up the organization sign-in that MCP servers in enterprise or auto mode use",
+          subcommands: [
+            {
+              name: "setup",
+              description: "Name the identity provider that MCP servers in enterprise or auto mode sign in through",
+              options: [
+                {
+                  name: "--issuer",
+                  description: "The identity provider's issuer URL, such as https://acme.okta.com",
+                  args: {name: "issuer"},
+                },
+                {
+                  name: "--client-id",
+                  description: "Kiro's client ID at the identity provider, issued by your administrator",
+                  args: {name: "client_id"},
+                },
+                {
+                  name: "--name",
+                  description: "The name to show for the identity provider (defaults to the issuer's host)",
+                  args: {name: "name"},
+                },
+                {
+                  name: "--authorization-endpoint",
+                  description: "The authorization endpoint, for an identity provider that publishes no discovery metadata",
+                  args: {name: "authorization_endpoint"},
+                },
+                {
+                  name: "--token-endpoint",
+                  description: "The token endpoint, for an identity provider that publishes no discovery metadata",
+                  args: {name: "token_endpoint"},
+                },
+                {
+                  name: "--force",
+                  description: "Replace an organization sign-in that is already set up",
+                },
+              ],
+            },
+            {name: "show", description: "Show the configured identity provider"},
+            {
+              name: "remove",
+              description: "Remove the identity provider; servers that use it then fail until it is set up again",
+            },
+          ],
         },
       ],
     },
@@ -504,11 +576,6 @@ export default {
         },
       ],
     },
-    {
-      name: "serve",
-      description: "Start a persistent WebSocket server for the v3 engine",
-      options: [{name: "--port", description: "Port to listen on", args: {name: "port"}}],
-    },
   ],
   options: [
     {
@@ -524,8 +591,11 @@ export default {
     },
     {name: "--tui", description: "Launch chat in TUI mode"},
     {name: ["--legacy-ui", "--classic"], description: "Launch chat in legacy UI mode"},
-    {name: "--v3", description: "Launch the next generation Kiro agent"},
-    {name: "--v2", description: "Use the V2 agent engine (the pre-3.0 default)"},
+    {
+      name: "--v3",
+      description: "Launch the next generation Kiro agent (v3), the default for interactive chat where it can run",
+    },
+    {name: "--v2", description: "Use the V2 agent engine"},
     {
       name: ["-r", "--resume"],
       description: "Resume the most recent conversation from this directory",

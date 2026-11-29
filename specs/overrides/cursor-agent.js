@@ -1,4 +1,4 @@
-// From cursor-agent --help and the help of each subcommand, Cursor Agent 2026.10.22-27dcf5f, 2026-11-02.
+// From cursor-agent --help and the help of each subcommand, Cursor Agent 2026.11.22-e9042b2, 2026-11-29.
 export default {
   name: "cursor-agent",
   subcommands: [
@@ -101,6 +101,11 @@ export default {
               args: {name: "path", template: "filepaths"},
             },
             {
+              name: "--worker-endpoint",
+              description: "With --identity-token-file: explicitly set the spawned worker backend as CURSOR_API_ENDPOINT.",
+              args: {name: "url"},
+            },
+            {
               name: "--pool",
               description: "Claim mode: list pending requests with GET ?pool=<name> (exact, case-sensitive); repeatable: --pool...",
               args: {name: "name", suggestions: ["exact", "case-sensitive"]},
@@ -120,6 +125,20 @@ export default {
               args: {name: "url"},
             },
             {
+              name: "--grok-bot",
+              description: "This controller serves one Grok Bot pool and is warm-idle only.",
+            },
+            {
+              name: "--state-dir",
+              description: "With --grok-bot: directory for this pool's worker records.",
+              args: {name: "dir", template: "folders"},
+            },
+            {
+              name: "--session-token-file",
+              description: "Removed. A start that passes this exits and names --state-dir.",
+              args: {name: "path", template: "filepaths"},
+            },
+            {
               name: "--session-token",
               description: "Claim mode only: give the spawn hook CURSOR_AUTH_TOKEN, a session token that serves only its claim...",
             },
@@ -127,6 +146,16 @@ export default {
               name: "--identity-audience",
               description: "Claim mode only: ask each claim for a short-lived signed identity token bound to <aud> and a fresh...",
               args: {name: "aud"},
+            },
+            {
+              name: "--identity-token-file",
+              description: "Authenticate with an OIDC identity token instead of a service-account key.",
+              args: {name: "path", template: "filepaths"},
+            },
+            {
+              name: "--team-id",
+              description: "With --identity-token-file: the team that owns the pool.",
+              args: {name: "id"},
             },
           ],
         },
@@ -175,8 +204,8 @@ export default {
           args: {name: "name", isOptional: true},
         },
         {
-          name: "--mint-github-token",
-          description: "Receive short-lived GitHub tokens during claimed runs.",
+          name: "--mint-scm-token",
+          description: "Receive short-lived source control (SCM) tokens during claimed runs.",
         },
         {
           name: "--clone-git-repos",
@@ -329,7 +358,17 @@ export default {
         },
       ],
     },
-    {name: "update", description: "Update Cursor Agent to the latest version"},
+    {
+      name: "update",
+      description: "Update Cursor Agent to the latest version",
+      options: [
+        {
+          name: "--channel",
+          description: "Update from this release channel (choices: \"cursor\", \"prod\", \"lab\")",
+          args: {name: "channel", suggestions: ["cursor", "prod", "lab"]},
+        },
+      ],
+    },
     {name: "create-chat", description: "Create a new empty chat and return its ID"},
     {
       name: ["generate-rule", "rule"],

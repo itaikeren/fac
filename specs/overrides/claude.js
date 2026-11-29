@@ -1,4 +1,4 @@
-// From claude --help and the help of each subcommand, Claude Code 2.1.316, 2026-11-02.
+// From claude --help and the help of each subcommand, Claude Code 2.1.332, 2026-11-29.
 export default {
   name: "claude",
   subcommands: [
@@ -8,7 +8,7 @@ export default {
       options: [
         {
           name: "--add-dir",
-          description: "Additional directory to allow tool access to in dispatched sessions (repeatable)",
+          description: "Another directory Claude can access in dispatched sessions (repeatable)",
           args: {name: "directory", template: "folders"},
           isRepeatable: true,
         },
@@ -38,7 +38,7 @@ export default {
         },
         {
           name: "--json",
-          description: "Print active sessions (interactive and background) as a JSON array and exit (for scripting",
+          description: "Print active sessions (interactive and background) as a JSON array and exit (for scripts; works without a terminal)",
         },
         {
           name: "--mcp-config",
@@ -58,15 +58,15 @@ export default {
         },
         {
           name: "--plugin-dir",
-          description: "Load plugins from specified directory for the agent view and dispatched sessions",
-          args: {name: "path", template: "filepaths"},
+          description: "Load plugins from this directory for the agent view and dispatched sessions; a folder of plugins...",
+          args: {name: "path", template: "folders"},
           isRepeatable: true,
         },
         {name: "--restricted", description: "Start dispatched sessions in restricted mode"},
         {
           name: "--setting-sources",
           description: "Comma-separated list of setting sources to load (user, project, local).",
-          args: {name: "sources"},
+          args: {name: "sources", suggestions: ["user", "project", "local"]},
         },
         {
           name: "--settings",
@@ -81,7 +81,7 @@ export default {
     },
     {
       name: "attach",
-      description: "Open a background session in this terminal. <id> is the short id that `claude --bg` prints and `claude...",
+      description: "Open a background session in this terminal. <id> is the short id that `claude --bg` prints and `claude agents` lists.",
       args: {name: "id|name"},
     },
     {
@@ -99,10 +99,10 @@ export default {
             },
             {
               name: "--email",
-              description: "Pre-populate email address on the login page",
+              description: "Fill in the email address on the login page",
               args: {name: "email"},
             },
-            {name: "--sso", description: "Force SSO login flow"},
+            {name: "--sso", description: "Log in with SSO"},
           ],
         },
         {name: "logout", description: "Log out from your Anthropic account"},
@@ -111,7 +111,7 @@ export default {
           description: "Show authentication status",
           options: [
             {name: "--json", description: "Output as JSON (default)"},
-            {name: "--text", description: "Output as human-readable text"},
+            {name: "--text", description: "Output as plain text"},
           ],
         },
       ],
@@ -122,12 +122,12 @@ export default {
       subcommands: [
         {
           name: "config",
-          description: "Print the effective auto mode config as JSON: your settings where set, defaults otherwise",
+          description: "Print the auto mode config in use as JSON: your settings where set, defaults otherwise",
         },
         {
           name: "critique",
           description: "Get AI feedback on your custom auto mode rules",
-          options: [{name: "--model", description: "Override which model is used", args: {name: "model"}}],
+          options: [{name: "--model", description: "Model to use", args: {name: "model"}}],
         },
         {
           name: "defaults",
@@ -142,12 +142,12 @@ export default {
         },
         {
           name: "reset",
-          description: "Reset auto mode configuration to the shipped defaults by removing the autoMode section from your user...",
+          description: "Reset auto mode to its defaults by removing the autoMode section from your user settings file",
           options: [{name: ["-y", "--yes"], description: "Skip the confirmation prompt"}],
         },
       ],
     },
-    {name: "doctor", description: "Check the health of your Claude Code installation"},
+    {name: "doctor", description: "Check the health of your Claude Code installation."},
     {
       name: "gateway",
       description: "Run the enterprise auth/telemetry gateway",
@@ -166,21 +166,20 @@ export default {
         {name: "--dry-run", description: "Show what would be imported without writing anything"},
         {
           name: "--yes",
-          description: "Skip the interactive picker. On headless surfaces, pass --yes=<digest> from the `/import` preview.",
+          description: "Skip the interactive picker. In non-interactive mode, pass --yes=<digest> from the `/import` preview.",
         },
       ],
       args: {
         name: "source",
         description: "Which agent to import from (codex, gemini, cursor)",
-        isOptional: true,
         suggestions: ["codex", "gemini", "cursor"],
       },
     },
     {
       name: "install",
-      description: "Install Claude Code native build",
-      options: [{name: "--force", description: "Force installation even if already installed"}],
-      args: {name: "target", isOptional: true, suggestions: ["stable", "latest"]},
+      description: "Install the Claude Code native build. Use [target] to pick a version (stable, latest, or a version number)",
+      options: [{name: "--force", description: "Install even if already installed"}],
+      args: {name: "target", isOptional: true},
     },
     {
       name: "logs",
@@ -193,7 +192,7 @@ export default {
       subcommands: [
         {
           name: "add",
-          description: "Add an MCP server to Claude Code.",
+          description: "Add an MCP server",
           options: [
             {
               name: "--callback-port",
@@ -216,7 +215,7 @@ export default {
             },
             {
               name: ["-H", "--header"],
-              description: "Set headers for HTTP/SSE servers (e.g. -H \"X-Api-Key: abc123\" -H \"X-Custom: value\")",
+              description: "Set headers for HTTP/SSE servers, repeat for more (e.g. -H \"X-Api-Key: abc123\")",
               args: {name: "header", isVariadic: true},
             },
             {
@@ -226,15 +225,11 @@ export default {
             },
             {
               name: ["-t", "--transport"],
-              description: "Transport type (stdio, sse, http). Defaults to stdio if not specified.",
+              description: "Transport type (stdio, sse, http). Defaults to stdio.",
               args: {name: "transport", suggestions: ["stdio", "sse", "http"]},
             },
           ],
-          args: [
-            {name: "name"},
-            {name: "commandOrUrl"},
-            {name: "args", isOptional: true, isVariadic: true},
-          ],
+          args: [{name: "name"}, {name: "commandOrUrl"}, {name: "args", isOptional: true}],
         },
         {
           name: "add-from-claude-desktop",
@@ -249,7 +244,7 @@ export default {
         },
         {
           name: "add-json",
-          description: "Add an MCP server (stdio, SSE, HTTP, or WebSocket) with a JSON string",
+          description: "Add an MCP server (stdio, SSE, HTTP, or WebSocket) with a JSON string, or - to read it from stdin",
           options: [
             {
               name: "--client-secret",
@@ -263,15 +258,15 @@ export default {
           ],
           args: [{name: "name"}, {name: "json"}],
         },
-        {name: "get", description: "Get details about an MCP server", args: {name: "name"}},
-        {name: "list", description: "List configured MCP servers"},
+        {name: "get", description: "Get details about an MCP server.", args: {name: "name"}},
+        {name: "list", description: "List configured MCP servers."},
         {
           name: "login",
           description: "Authenticate with an MCP server (HTTP, SSE, or claude.ai connector)",
           options: [
             {
               name: "--no-browser",
-              description: "Print the authorization URL instead of opening a browser",
+              description: "Print the authorization URL instead of opening a browser (for SSH or no-browser sessions — paste...",
             },
           ],
           args: {name: "name"},
@@ -287,7 +282,7 @@ export default {
           options: [
             {
               name: ["-s", "--scope"],
-              description: "Configuration scope (local, user, or project) - if not specified, removes from whichever scope it exists in",
+              description: "Configuration scope (local, user, or project); if not set, removes it from whichever scope has it",
               args: {name: "scope", suggestions: ["local", "user", "project"]},
             },
           ],
@@ -302,7 +297,7 @@ export default {
           description: "Start the Claude Code MCP server",
           options: [
             {name: ["-d", "--debug"], description: "Enable debug mode"},
-            {name: "--verbose", description: "Override verbose mode setting from config"},
+            {name: "--verbose", description: "Override the verbose setting"},
           ],
         },
       ],
@@ -340,7 +335,7 @@ export default {
             {
               name: ["-s", "--scope"],
               description: "Installation scope: user, project, local (default: auto-detect)",
-              args: {name: "scope", suggestions: ["user", "project", "local"]},
+              args: {name: "scope"},
             },
           ],
           args: {name: "plugin", isOptional: true},
@@ -356,27 +351,22 @@ export default {
             {
               name: ["-s", "--scope"],
               description: "Installation scope: user, project, local (default: auto-detect)",
-              args: {name: "scope", suggestions: ["user", "project", "local"]},
+              args: {name: "scope"},
             },
           ],
           args: {name: "plugin"},
         },
         {
           name: "eval",
-          description: "Run eval cases (<eval dir>/**/case.yaml or prompt.md + graders/*.md",
+          description: "Run eval cases (<eval dir>/**/case.yaml or prompt.md + graders/*.md; the eval dir is evals/ unless...",
           subcommands: [
             {
               name: "init",
-              description: "Author an eval suite under the eval dir",
+              description: "Author an eval suite under the eval dir (evals/ unless --eval-dir or the manifest says otherwise)...",
               options: [
                 {
                   name: "--bare",
                   description: "Write a blank template (prompt.md + graders/criteria.md) instead of running the interview",
-                },
-                {
-                  name: "--eval-dir",
-                  description: "Directory (below the current directory) to write cases into (default",
-                  args: {name: "dir", template: "folders"},
                 },
                 {
                   name: ["-i", "--interactive"],
@@ -389,22 +379,22 @@ export default {
           options: [
             {
               name: "--ablation",
-              description: "Run a no-plugin baseline arm and report the score delta (none | with-without; default",
+              description: "Run a no-plugin baseline arm and report the score delta (none | with-without; default: with-without...",
               args: {name: "mode", suggestions: ["none", "with-without"]},
             },
             {
               name: "--allow-real-servers",
-              description: "With --mocks record: also start the plugin's REAL MCP server processes for servers that have no mock",
+              description: "With --mocks record: also start the plugin's REAL MCP server processes for servers that have no...",
             },
             {
               name: "--allow-tools",
-              description: "Operator grant for gated tools (Bash, Write, Edit, WebFetch, mcp__*)",
+              description: "Operator grant for gated tools (Bash, Write, Edit, WebFetch, mcp__*). Supports Tool(pattern:*) syntax",
               args: {name: "tools", isVariadic: true},
             },
             {name: "--case", description: "Filter cases by name glob", args: {name: "glob"}},
             {
               name: ["-j", "--concurrency"],
-              description: "Run up to <n> agent runs at once (1-8; default 1)",
+              description: "Run up to <n> agent runs at once (1-8; default 1).",
               args: {name: "n"},
             },
             {
@@ -414,8 +404,9 @@ export default {
             },
             {
               name: "--eval-dir",
-              description: "Directory name (below the plugin) that holds the eval cases",
+              description: "Directory name (below the plugin) that holds the eval cases; results go to <plugin>/<dir>/results/...",
               args: {name: "dir", template: "folders"},
+              isPersistent: true,
             },
             {
               name: "--json",
@@ -427,15 +418,15 @@ export default {
               description: "Override LLM-grader model (default: haiku)",
               args: {name: "model"},
             },
-            {name: "--keep-temp", description: "Preserve scaffold dirs for debugging"},
+            {name: "--keep-temp", description: "Keep scaffold directories for debugging"},
             {
               name: "--max-cost-usd",
-              description: "Optional hard cost ceiling; abort and report partial results if hit (exit 2)",
+              description: "Optional hard cost ceiling; abort and report partial results if hit (exit 2).",
               args: {name: "usd"},
             },
             {
               name: "--mocks",
-              description: "Mock stand-ins for MCP servers, from <eval dir>/mocks/ (record | off; default",
+              description: "Mock stand-ins for MCP servers, from <eval dir>/mocks/ (record | off; default: record). record: a...",
               args: {name: "mode", suggestions: ["record", "off"]},
             },
             {name: "--model", description: "Override model for all cases", args: {name: "model"}},
@@ -451,7 +442,7 @@ export default {
             },
             {
               name: "--publish-report",
-              description: "Also require publishing the report to claude.ai (already the default when your account supports it)",
+              description: "Also require publishing the report to claude.ai (already the default when your account supports...",
             },
             {
               name: "--report",
@@ -465,7 +456,7 @@ export default {
             },
             {
               name: "--scaffold",
-              description: "Run each case's scaffold_script (runs author-supplied bash as you",
+              description: "Run each case's scaffold_script (runs author-supplied bash as you; off by default — only use on case files you authored)",
             },
             {
               name: "--tag",
@@ -480,7 +471,7 @@ export default {
             },
             {
               name: "--trust-plugin",
-              description: "Assert that you trust this plugin's code and eval suite, and skip the first-run trust prompt (for CI",
+              description: "Assert that you trust this plugin's code and eval suite, and skip the first-run trust prompt (for...",
             },
             {
               name: "--verbose",
@@ -522,33 +513,31 @@ export default {
           options: [
             {
               name: "--accept-command",
-              description: "Accept the marketplace-declared command",
+              description: "Accept the marketplace-declared command (a command-source install, or the headersHelper that...",
               args: {name: "sha256"},
             },
             {
               name: "--config",
-              description: "Set a userConfig option declared in the plugin's manifest",
+              description: "Set a userConfig option declared in the plugin's manifest, or a bundled .mcpb server's own...",
               args: {name: "key=value"},
-              isRepeatable: true,
             },
             {
               name: "--json",
-              description: "Print one machine-readable result line on stdout instead of the human message (same exit codes",
+              description: "Print one machine-readable result line on stdout instead of the human message (same exit codes; a...",
             },
             {
               name: "--marketplace",
-              description: "Install <plugin> (its bare name) from the marketplace at this source",
+              description: "Install <plugin> (its bare name) from the marketplace at this source: owner/repo, a git or https URL, or a path.",
               args: {name: "source"},
             },
-            {name: "--registry", description: "For a <package>@npm install", args: {name: "url"}},
             {
               name: ["-s", "--scope"],
               description: "Installation scope: user, project, or local (default: \"user\")",
-              args: {name: "scope", suggestions: ["user", "project", "local"]},
+              args: {name: "scope"},
             },
             {
               name: ["-y", "--yes"],
-              description: "Accept the displayed marketplace-declared command without the confirmation prompt",
+              description: "Accept the displayed marketplace-declared command without the confirmation prompt — a plugin...",
             },
           ],
           args: {name: "plugin"},
@@ -579,7 +568,7 @@ export default {
               options: [
                 {
                   name: "--claudeai",
-                  description: "Add the marketplace of this name that claude.ai hosts for you, by its listed name or its local name (see",
+                  description: "Add the marketplace of this name that claude.ai hosts for you, by its listed name or its local name...",
                 },
                 {
                   name: "--json",
@@ -588,11 +577,11 @@ export default {
                 {
                   name: "--scope",
                   description: "Where to declare the marketplace: user (default), project, or local",
-                  args: {name: "scope", suggestions: ["user", "project", "local"]},
+                  args: {name: "scope"},
                 },
                 {
                   name: "--sparse",
-                  description: "Limit checkout to specific directories via git sparse-checkout (for monorepos)",
+                  description: "Limit checkout to specific directories via git sparse-checkout (for monorepos). Example: --sparse .claude-plugin plugins",
                   args: {name: "paths", isVariadic: true, template: "filepaths"},
                 },
               ],
@@ -613,8 +602,8 @@ export default {
                 },
                 {
                   name: "--scope",
-                  description: "Remove the marketplace declaration from a specific settings scope: user, project, or local",
-                  args: {name: "scope", suggestions: ["user", "project", "local"]},
+                  description: "Remove the marketplace declaration from a specific settings scope: user, project, or local.",
+                  args: {name: "scope"},
                 },
               ],
               args: {name: "name"},
@@ -640,17 +629,23 @@ export default {
             {
               name: ["-s", "--scope"],
               description: "Prune at scope: user, project, or local (default: \"user\")",
-              args: {name: "scope", suggestions: ["user", "project", "local"]},
+              args: {name: "scope"},
             },
             {
               name: ["-y", "--yes"],
-              description: "Skip the confirmation prompt (required when stdin or stdout is not a TTY)",
+              description: "Skip the confirmation prompt (required when input or output is piped or redirected)",
             },
           ],
         },
         {
+          name: "restore-set-aside",
+          description: "Give a plugin id back the options and secrets set aside when a marketplace your organization...",
+          options: [{name: "--discard", description: "Delete what is set aside instead of restoring it"}],
+          args: {name: "plugin"},
+        },
+        {
           name: "tag",
-          description: "Create a {name}--v{version} git tag for a plugin release",
+          description: "Create a {name}--v{version} git tag for a plugin release, validating that plugin.json and any...",
           options: [
             {name: "--dry-run", description: "Print what would be tagged without creating it"},
             {
@@ -677,7 +672,6 @@ export default {
           args: {
             name: "dir",
             description: "The mod's folder (default: the current folder)",
-            isOptional: true,
             template: "folders",
           },
         },
@@ -687,7 +681,7 @@ export default {
           options: [
             {
               name: "--json",
-              description: "Print one machine-readable result line on stdout instead of the human message (same exit codes",
+              description: "Print one machine-readable result line on stdout instead of the human message (same exit codes; not with --prune)",
             },
             {
               name: "--keep-data",
@@ -700,11 +694,11 @@ export default {
             {
               name: ["-s", "--scope"],
               description: "Uninstall from scope: user, project, or local (default: \"user\")",
-              args: {name: "scope", suggestions: ["user", "project", "local"]},
+              args: {name: "scope"},
             },
             {
               name: ["-y", "--yes"],
-              description: "Skip the --prune confirmation prompt (required when stdin or stdout is not a TTY)",
+              description: "Skip the --prune confirmation prompt (required when input or output is piped or redirected)",
             },
           ],
           args: {name: "plugin"},
@@ -715,21 +709,21 @@ export default {
           options: [
             {
               name: "--accept-command",
-              description: "Accept the marketplace-declared command",
+              description: "Accept the marketplace-declared command (a command-source install, or the headersHelper that...",
               args: {name: "sha256"},
             },
             {
               name: "--json",
-              description: "Print one machine-readable result line on stdout instead of the human message (same exit codes",
+              description: "Print one machine-readable result line on stdout instead of the human message (same exit codes; a...",
             },
             {
               name: ["-s", "--scope"],
               description: "Installation scope: user, project, local, managed (default: auto-detect)",
-              args: {name: "scope", suggestions: ["user", "project", "local", "managed"]},
+              args: {name: "scope"},
             },
             {
               name: ["-y", "--yes"],
-              description: "Accept the displayed marketplace-declared command without the confirmation prompt",
+              description: "Accept the displayed marketplace-declared command without the confirmation prompt — a changed...",
             },
           ],
           args: {name: "plugin"},
@@ -741,10 +735,10 @@ export default {
             {name: "--json", description: "Output the validation report as JSON (same exit codes)"},
             {
               name: "--profile",
-              description: "Also exit 1 when the plugin directory",
+              description: "Also exit 1 when the plugin directory (the catalog that plugins are submitted to) would refuse a...",
               args: {name: "name", suggestions: ["directory"]},
             },
-            {name: "--strict", description: "Treat warnings as errors (exit 1)"},
+            {name: "--strict", description: "Treat warnings as errors (exit 1)."},
           ],
           args: {name: "path", template: "filepaths"},
         },
@@ -752,14 +746,11 @@ export default {
     },
     {
       name: "purge",
-      description: "Delete a project's Claude Code data",
+      description: "Delete a project's Claude Code data (transcripts, tasks, file history, and its entry in...",
       options: [
-        {
-          name: "--all",
-          description: "Purge state for every project (mutually exclusive with [path])",
-        },
+        {name: "--all", description: "Delete data for every project (can't be used with [path])"},
         {name: "--dry-run", description: "List what would be deleted without deleting anything"},
-        {name: ["-i", "--interactive"], description: "Prompt for each item before deleting"},
+        {name: ["-i", "--interactive"], description: "Ask before deleting each item"},
         {name: ["-y", "--yes"], description: "Skip confirmation prompt"},
       ],
       args: {name: "path", isOptional: true, template: "filepaths"},
@@ -767,40 +758,27 @@ export default {
     {
       name: "respawn",
       description: "Restart a background session, or all of them with --all, so it runs the current Claude Code version",
-      options: [{name: "--all", description: "Restart all background sessions"}],
       args: {name: "id", isOptional: true},
     },
     {
       name: "rm",
-      description: "Delete a background session, and its worktree when that is safe",
-      options: [
-        {
-          name: "--discard-unpushed",
-          description: "also discard the worktree's unpushed commits",
-          args: {name: "commit@worktree-id"},
-        },
-        {
-          name: "--force-remove-worktree",
-          description: "delete the worktree directory even though the WorktreeRemove hook or git couldn't remove it",
-          args: {name: "worktree-id"},
-        },
-      ],
+      description: "If it's safe, remove a background session from the list and delete its worktree.",
       args: {name: "id"},
     },
     {
       name: "setup-token",
       description: "Set up a long-lived authentication token (requires Claude subscription)",
     },
-    {name: ["stop", "kill"], description: "Stop a background session", args: {name: "id"}},
+    {name: ["stop", "kill"], description: "Stop a background session.", args: {name: "id"}},
     {
       name: "ultrareview",
-      description: "Run a cloud-hosted multi-agent code review of the current branch",
+      description: "Run a cloud-hosted multi-agent code review of the current branch (or a PR number / base branch) and print the findings",
       options: [
         {
           name: "--json",
           description: "Print the raw bugs.json payload instead of formatted findings",
         },
-        {name: "--no-post", description: "Do not post the findings to the PR (the default"},
+        {name: "--no-post", description: "Don't post the findings to the PR (the default)"},
         {
           name: "--post",
           description: "Post the finished review's findings to the PR as you (PR targets only; one plain comment, not a review)",
@@ -812,7 +790,7 @@ export default {
         },
         {
           name: "--trust-workspace",
-          description: "Trust the current folder for this run only, without asking (for scripts and CI)",
+          description: "Trust the current folder for this run only, without asking (for scripts and CI).",
         },
       ],
       args: {name: "target", isOptional: true},
@@ -825,7 +803,7 @@ export default {
   options: [
     {
       name: "--add-dir",
-      description: "Additional directories to allow tool access to",
+      description: "More directories Claude can access",
       args: {name: "directories", isVariadic: true, template: "folders"},
     },
     {
@@ -835,12 +813,12 @@ export default {
     },
     {
       name: "--agents",
-      description: "JSON object defining custom agents, or with --print the path to a file that holds one (e.g. '{\"reviewer\"",
-      args: {name: "json-or-file"},
+      description: "JSON object defining custom agents, or with --print the path to a file that holds one (e.g....",
+      args: {name: "json-or-file", template: "filepaths"},
     },
     {
       name: "--allow-dangerously-skip-permissions",
-      description: "Enable bypassing all permission checks as an option, without it being enabled by default",
+      description: "Enable bypassing all permission checks as an option, without it being enabled by default.",
     },
     {
       name: ["--allowedTools", "--allowed-tools"],
@@ -849,13 +827,13 @@ export default {
     },
     {
       name: "--append-system-prompt",
-      description: "Append a system prompt to the default system prompt",
+      description: "Add text to the end of the default system prompt",
       args: {name: "prompt"},
     },
     {
       name: "--autocompact",
-      description: "Auto-compact window size (auto, or 100k–1M tokens)",
-      args: {name: "auto|tokens"},
+      description: "Auto-compact window size (auto, or at least 100k tokens)",
+      args: {name: "autocompact", suggestions: ["auto", "tokens"]},
     },
     {
       name: "--ax-screen-reader",
@@ -863,23 +841,26 @@ export default {
     },
     {
       name: ["--bg", "--background"],
-      description: "Start the session in the background and return immediately",
+      description: "Start the session in the background and return immediately.",
     },
     {
       name: "--bare",
-      description: "Minimal mode: skip hooks (those defined in settings and by installed plugins",
+      description: "Minimal mode: skip hooks (those defined in settings and by installed plugins; features built into...",
     },
     {
       name: "--betas",
       description: "Beta headers to include in API requests (API key users only)",
       args: {name: "betas", isVariadic: true},
     },
-    {name: "--brief", description: "Enable SendUserMessage tool for agent-to-user communication"},
-    {name: "--chrome", description: "Enable Claude in Chrome integration"},
+    {
+      name: "--brief",
+      description: "Turn on the SendUserMessage tool, which Claude uses to message you",
+    },
+    {name: "--chrome", description: "Turn on Claude in Chrome"},
     {
       name: "--cloud",
-      description: "Create a cloud session with the given description",
-      args: {name: "description|session_id|url", isOptional: true},
+      description: "Create a cloud session with the given description, or attach to an existing one by session ID or claude.ai/code URL",
+      args: {name: "cloud", isOptional: true, suggestions: ["description", "session_id", "url"]},
     },
     {
       name: ["-c", "--continue"],
@@ -919,15 +900,18 @@ export default {
       description: "Create a new cloud session that runs on the given self-hosted environment (ccpool_...).",
       args: {name: "environment_id"},
     },
-    {name: "--exclude-dynamic-system-prompt-sections", description: "Move per-machine sections"},
+    {
+      name: "--exclude-dynamic-system-prompt-sections",
+      description: "Move per-machine sections (cwd, env info, memory paths, git status) from the system prompt into the first user message.",
+    },
     {
       name: "--fallback-model",
-      description: "Enable automatic fallback to specified model(s) when the default model is overloaded or not available",
+      description: "Models to fall back to when the main model is busy or unavailable (comma-separated, in order).",
       args: {name: "model"},
     },
     {
       name: "--file",
-      description: "File resources to download at startup",
+      description: "Files to download at startup. Format: file_id:relative_path (e.g., --file file_abc:doc.txt file_def:img.png)",
       args: {name: "specs", isVariadic: true},
     },
     {
@@ -936,11 +920,11 @@ export default {
     },
     {
       name: "--forward-subagent-text",
-      description: "Forward subagent text and thinking blocks as assistant/user messages with parent_tool_use_id set",
+      description: "Forward subagent text and thinking blocks as assistant/user messages with parent_tool_use_id set...",
     },
     {
       name: "--from-pr",
-      description: "Resume a session linked to a PR by PR number/URL, or open interactive picker with optional search term",
+      description: "Resume a session linked to a PR by number or URL, or pick from a list (optionally with a search term)",
       args: {name: "value", isOptional: true},
     },
     {name: ["-h", "--help"], description: "Display help for command", isPersistent: true},
@@ -958,12 +942,12 @@ export default {
     },
     {
       name: "--input-format",
-      description: "Input format (only works with --print): \"text\" (default), or \"stream-json\" (realtime streaming input)",
+      description: "Input format (only works with --print): \"text\" (default), or \"stream-json\" (realtime streaming...",
       args: {name: "format", suggestions: ["text", "stream-json"]},
     },
     {
       name: "--json-schema",
-      description: "JSON Schema for structured output validation (only works with --print)",
+      description: "JSON Schema for structured output validation (only works with --print).",
       args: {name: "schema"},
     },
     {
@@ -974,31 +958,31 @@ export default {
     {
       name: "--mcp-config",
       description: "Load MCP servers from JSON files or strings (space-separated)",
-      args: {name: "configs", isVariadic: true, template: "filepaths"},
+      args: {name: "configs", isVariadic: true},
     },
     {
       name: "--model",
-      description: "Model for the current session",
+      description: "Model for the current session.",
       args: {name: "model", suggestions: ["fable", "opus", "sonnet"]},
     },
     {
       name: ["-n", "--name"],
-      description: "Set a display name for this session (shown in the prompt box, /resume picker, and terminal title)",
+      description: "Set a display name for this session (shown in the prompt box, /resume picker, and terminal title).",
       args: {name: "name"},
     },
-    {name: "--no-chrome", description: "Disable Claude in Chrome integration"},
+    {name: "--no-chrome", description: "Turn off Claude in Chrome"},
     {
       name: "--no-session-persistence",
-      description: "Disable session persistence - sessions will not be saved to disk and cannot be resumed",
+      description: "Don't save sessions to disk; they can't be resumed (only works with --print)",
     },
     {
       name: "--output-format",
-      description: "Output format (only works with --print)",
+      description: "Output format (only works with --print): \"text\" (default), \"json\" (single result), or \"stream-json\"...",
       args: {name: "format", suggestions: ["text", "json", "stream-json"]},
     },
     {
       name: "--permission-mode",
-      description: "Permission mode to use for the session",
+      description: "Permission mode to use for the session (choices: \"acceptEdits\", \"auto\", \"bypassPermissions\"...",
       args: {
         name: "mode",
         suggestions: ["acceptEdits", "auto", "bypassPermissions", "manual", "dontAsk", "plan"],
@@ -1006,13 +990,13 @@ export default {
     },
     {
       name: "--permission-prompts",
-      description: "Who answers permission prompts with --print",
+      description: "Who answers permission prompts with --print: \"host\" (the SDK host or --permission-prompt-tool) or...",
       args: {name: "target", suggestions: ["host", "none"]},
     },
     {
       name: "--plugin-dir",
-      description: "Load a plugin from a directory or .zip for this session only",
-      args: {name: "path", template: "filepaths"},
+      description: "Load a plugin from a directory or .zip for this session only; a folder of plugins loads each child...",
+      args: {name: "path", template: "folders"},
       isRepeatable: true,
     },
     {
@@ -1021,10 +1005,10 @@ export default {
       args: {name: "url"},
       isRepeatable: true,
     },
-    {name: ["-p", "--print"], description: "Print response and exit (useful for pipes)"},
+    {name: ["-p", "--print"], description: "Print response and exit (useful for pipes)."},
     {
       name: "--prompt-suggestions",
-      description: "Enable prompt suggestions",
+      description: "Turn on prompt suggestions.",
       args: {
         name: "value",
         isOptional: true,
@@ -1043,18 +1027,21 @@ export default {
     },
     {
       name: "--replay-user-messages",
-      description: "Re-emit user messages from stdin back on stdout for acknowledgment",
+      description: "Re-emit user messages from stdin back on stdout for acknowledgment (only works with...",
     },
     {
       name: "--restricted",
-      description: "Restricted mode: removes the built-in tools that run commands or code",
+      description: "Restricted mode: removes the built-in tools that run commands or code (Bash, PowerShell and the...",
     },
     {
       name: ["-r", "--resume"],
-      description: "Resume a conversation by session ID or name, or open interactive picker with optional search term",
+      description: "Resume a conversation by session ID or name, or pick from a list (optionally with a search term)",
       args: {name: "value", isOptional: true},
     },
-    {name: "--safe-mode", description: "Start with all customizations"},
+    {
+      name: "--safe-mode",
+      description: "Start with all customizations (CLAUDE.md, skills, installed plugins, hooks, MCP servers, custom...",
+    },
     {
       name: "--session-id",
       description: "Use a specific session ID for the conversation (must be a valid UUID)",
@@ -1063,12 +1050,12 @@ export default {
     {
       name: "--setting-sources",
       description: "Comma-separated list of setting sources to load (user, project, local).",
-      args: {name: "sources"},
+      args: {name: "sources", suggestions: ["user", "project", "local"]},
     },
     {
       name: "--settings",
-      description: "Path to a settings JSON file or a JSON string to load additional settings from",
-      args: {name: "file-or-json", template: "filepaths"},
+      description: "Settings file or JSON string to load more settings from",
+      args: {name: "file-or-json"},
     },
     {
       name: "--strict-mcp-config",
@@ -1081,7 +1068,7 @@ export default {
     },
     {
       name: "--system-prompt-snapshot",
-      description: "Record the system prompt once per conversation and reuse it verbatim on every request and resume. on",
+      description: "Record the system prompt once per conversation and reuse it verbatim on every request and resume....",
       args: {name: "system-prompt-snapshot", suggestions: ["on", "off"]},
     },
     {
@@ -1089,19 +1076,19 @@ export default {
       description: "Resume a teleport session, optionally specify session ID",
       args: {name: "session", isOptional: true},
     },
-    {name: "--tmux", description: "Create a tmux session for the worktree (requires --worktree)"},
+    {name: "--tmux", description: "Create a tmux session for the worktree (requires --worktree)."},
     {
       name: "--tools",
-      description: "Specify the list of available tools from the built-in set",
+      description: "Built-in tools to make available: \"\" for none, \"default\" for the default set, or tool names (e.g. \"Bash,Edit,Read\")",
       args: {name: "tools", isVariadic: true},
     },
-    {name: "--verbose", description: "Override verbose mode setting from config"},
+    {name: "--verbose", description: "Override the verbose setting"},
     {name: ["-v", "--version"], description: "Output the version number"},
     {
       name: ["-w", "--worktree"],
-      description: "Create a new git worktree for this session (optionally specify a name)",
+      description: "Create a git worktree for this session (optionally named)",
       args: {name: "name", isOptional: true},
     },
   ],
-  args: {name: "prompt", description: "Your prompt", isOptional: true},
+  args: {name: "prompt", description: "Your prompt"},
 };

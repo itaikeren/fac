@@ -53,6 +53,6 @@ Suggestion types outside Fig's list (kept as written): 1
   argument: 28
 
 Entries: 1491
-Size of fig.zst: 8848425 bytes
-  entry frames: 6693816 bytes (74556135 bytes of postcard)
+Size of fig.zst: 8852507 bytes
+  entry frames: 6697898 bytes (74572827 bytes of postcard)
   js frames:    2154609 bytes (317 modules, 12082867 bytes of source)

@@ -1,4 +1,4 @@
-// From llm --help and the help of each subcommand, llm 0.36, 2026-11-02.
+// From llm --help and the help of each subcommand, llm 0.38, 2026-11-29.
 export default {
   name: "llm",
   subcommands: [
@@ -21,12 +21,12 @@ export default {
         {
           name: ["-a", "--attachment"],
           description: "Attachment path or URL or -",
-          args: {name: "attachment", template: "filepaths"},
+          args: {name: "attachment"},
         },
         {
           name: ["--at", "--attachment-type"],
           description: "Attachment with explicit mimetype, --at image.jpg image/jpeg",
-          args: [{name: "path", template: "filepaths"}, {name: "mimetype"}],
+          args: [{name: "text"}, {name: "text"}],
           isRepeatable: true,
         },
         {
@@ -49,7 +49,7 @@ export default {
         {
           name: ["-o", "--option"],
           description: "key/value options for the model",
-          args: [{name: "key"}, {name: "value"}],
+          args: [{name: "text"}, {name: "text"}],
           isRepeatable: true,
         },
         {name: "--options", description: "Show options for the selected model"},
@@ -62,6 +62,7 @@ export default {
           name: "--schema-multi",
           description: "Schema for multiple results",
           args: {name: "schema-multi"},
+          isRepeatable: true,
         },
         {
           name: ["-f", "--fragment"],
@@ -77,12 +78,11 @@ export default {
           name: ["-t", "--template"],
           description: "Template to use; can be repeated to combine templates",
           args: {name: "template"},
-          isRepeatable: true,
         },
         {
           name: ["-p", "--param"],
           description: "Parameters for template",
-          args: [{name: "name"}, {name: "value"}],
+          args: [{name: "text"}, {name: "text"}],
           isRepeatable: true,
         },
         {name: "--no-stream", description: "Do not stream output"},
@@ -156,13 +156,13 @@ export default {
         {
           name: ["-p", "--param"],
           description: "Parameters for template",
-          args: [{name: "name"}, {name: "value"}],
+          args: [{name: "text"}, {name: "text"}],
           isRepeatable: true,
         },
         {
           name: ["-o", "--option"],
           description: "key/value options for the model",
-          args: [{name: "key"}, {name: "value"}],
+          args: [{name: "text"}, {name: "text"}],
           isRepeatable: true,
         },
         {
@@ -172,6 +172,7 @@ export default {
         },
         {name: "--no-stream", description: "Do not stream output"},
         {name: ["-R", "--hide-reasoning"], description: "Hide reasoning output"},
+        {name: ["-u", "--usage"], description: "Show token usage after each chat turn"},
         {name: "--key", description: "API key to use", args: {name: "key"}},
         {
           name: ["-T", "--tool"],
@@ -230,7 +231,7 @@ export default {
         {
           name: ["-i", "--input"],
           description: "File to embed",
-          args: {name: "path", template: "filepaths"},
+          args: {name: "input", template: "filepaths"},
         },
         {name: ["-m", "--model"], description: "Embedding model to use", args: {name: "model"}},
         {name: "--key", description: "API key to use", args: {name: "key"}},
@@ -238,11 +239,22 @@ export default {
         {name: ["-d", "--database"], args: {name: "file", template: "filepaths"}},
         {name: ["-c", "--content"], description: "Content to embed", args: {name: "content"}},
         {name: "--binary", description: "Treat input as binary data"},
+        {
+          name: ["-a", "--attachment"],
+          description: "Attachment path or URL or -",
+          args: {name: "attachment"},
+        },
+        {
+          name: ["--at", "--attachment-type"],
+          description: "Attachment with explicit mimetype, --at image.jpg image/jpeg",
+          args: [{name: "text"}, {name: "text"}],
+          isRepeatable: true,
+        },
         {name: "--metadata", description: "JSON object metadata to store", args: {name: "metadata"}},
         {
           name: ["-f", "--format"],
           description: "Output format",
-          args: {name: "json|blob|base64|hex", isOptional: true},
+          args: {name: "format", isOptional: true, suggestions: ["json", "blob", "base64", "hex"]},
         },
       ],
       args: [{name: "collection", isOptional: true}, {name: "id", isOptional: true}],
@@ -272,17 +284,28 @@ export default {
     },
     {
       name: "embed-multi",
-      description: "Store embeddings for multiple strings at once in the specified collection.",
+      description: "Store embeddings for multiple strings at once in the...",
       options: [
         {
           name: "--format",
-          description: "Format of input file - defaults to auto-detect",
-          args: {name: "json|csv|tsv|nl", isOptional: true},
+          description: "Format of input file - defaults to auto- detect",
+          args: {name: "format", isOptional: true, suggestions: ["json", "csv", "tsv", "nl"]},
         },
         {
           name: "--files",
           description: "Embed files in this directory - specify directory and glob pattern",
-          args: [{name: "directory", template: "folders"}, {name: "pattern"}],
+          args: [{name: "directory", template: "folders"}, {name: "text"}],
+          isRepeatable: true,
+        },
+        {
+          name: ["-a", "--attachment"],
+          description: "Attachment path or URL or -",
+          args: {name: "attachment"},
+        },
+        {
+          name: ["--at", "--attachment-type"],
+          description: "Attachment with explicit mimetype, --at image.jpg image/jpeg",
+          args: [{name: "text"}, {name: "text"}],
           isRepeatable: true,
         },
         {
@@ -295,7 +318,7 @@ export default {
         {
           name: "--attach",
           description: "Additional databases to attach - specify alias and file path",
-          args: [{name: "alias"}, {name: "file", template: "filepaths"}],
+          args: [{name: "text"}, {name: "file", template: "filepaths"}],
           isRepeatable: true,
         },
         {
@@ -355,7 +378,7 @@ export default {
         {
           name: ["-e", "--editable"],
           description: "Install a project in editable mode from this path",
-          args: {name: "editable", template: "filepaths"},
+          args: {name: "editable"},
         },
         {
           name: "--force-reinstall",
@@ -429,6 +452,7 @@ export default {
               name: "--schema-multi",
               description: "JSON schema used for multiple results",
               args: {name: "schema-multi"},
+              isRepeatable: true,
             },
             {name: ["-l", "--latest"], description: "Return latest results matching search query"},
             {name: "--data", description: "Output newline-delimited JSON data for schema"},
@@ -528,82 +552,183 @@ export default {
       subcommands: [
         {
           name: "endpoint",
-          description: "Run against an OpenAI-compatible endpoint without logging.",
-          options: [
+          description: "Work with OpenAI-compatible endpoints",
+          subcommands: [
             {
-              name: ["-m", "--model"],
-              description: "Model ID (required unless --models or provided by template)",
-              args: {name: "model"},
+              name: "prompt",
+              description: "Run against an OpenAI-compatible endpoint without logging.",
+              options: [
+                {
+                  name: ["-m", "--model"],
+                  description: "Model ID (required unless --models or provided by template)",
+                  args: {name: "model"},
+                },
+                {
+                  name: ["-s", "--system"],
+                  description: "System prompt to use",
+                  args: {name: "system"},
+                },
+                {
+                  name: ["-t", "--template"],
+                  description: "Template to use",
+                  args: {name: "template"},
+                },
+                {
+                  name: ["-p", "--param"],
+                  description: "Parameters for template",
+                  args: [{name: "text"}, {name: "text"}],
+                  isRepeatable: true,
+                },
+                {
+                  name: ["-o", "--option"],
+                  description: "key/value options for the model",
+                  args: [{name: "text"}, {name: "text"}],
+                  isRepeatable: true,
+                },
+                {
+                  name: "--schema",
+                  description: "Schema DSL, JSON schema, filepath or ID",
+                  args: {name: "schema"},
+                },
+                {
+                  name: "--schema-multi",
+                  description: "JSON schema to use for multiple results",
+                  args: {name: "schema-multi"},
+                  isRepeatable: true,
+                },
+                {
+                  name: ["-a", "--attachment"],
+                  description: "Attachment path or URL or -",
+                  args: {name: "attachment"},
+                },
+                {
+                  name: ["--at", "--attachment-type"],
+                  description: "Attachment with explicit mimetype, --at image.jpg image/jpeg",
+                  args: [{name: "text"}, {name: "text"}],
+                  isRepeatable: true,
+                },
+                {
+                  name: ["-T", "--tool"],
+                  description: "Name of a tool to make available to the model",
+                  args: {name: "tool"},
+                },
+                {
+                  name: "--functions",
+                  description: "Python code block or file path defining functions to register as tools",
+                  args: {name: "functions"},
+                },
+                {
+                  name: ["--td", "--tools-debug"],
+                  description: "Show full details of tool executions",
+                },
+                {
+                  name: ["--ta", "--tools-approve"],
+                  description: "Manually approve every tool execution",
+                },
+                {
+                  name: ["--cl", "--chain-limit"],
+                  description: "How many chained tool responses to allow, default 5, set 0 for unlimited",
+                  args: {name: "cl"},
+                },
+                {
+                  name: "--key",
+                  description: "API key or stored key alias to send",
+                  args: {name: "key"},
+                },
+                {
+                  name: ["-H", "--header"],
+                  description: "Additional HTTP header",
+                  args: [{name: "text"}, {name: "text"}],
+                  isRepeatable: true,
+                },
+                {
+                  name: "--responses",
+                  description: "Use the Responses API instead of Chat Completions",
+                },
+                {name: "--chat", description: "Start an interactive chat"},
+                {name: "--models", description: "List model IDs from the endpoint and exit"},
+                {name: "--no-stream", description: "Do not stream output"},
+                {name: ["-R", "--hide-reasoning"], description: "Hide reasoning output"},
+              ],
+              args: [{name: "url"}, {name: "prompt", isOptional: true}],
             },
-            {name: ["-s", "--system"], description: "System prompt to use", args: {name: "system"}},
-            {name: ["-t", "--template"], description: "Template to use", args: {name: "template"}},
             {
-              name: ["-p", "--param"],
-              description: "Parameters for template",
-              args: [{name: "name"}, {name: "value"}],
-              isRepeatable: true,
+              name: "add",
+              description: "Save an OpenAI-compatible endpoint to extra-openai-models.yaml",
+              options: [
+                {
+                  name: ["-m", "--model"],
+                  description: "Model name to send to the API [required]",
+                  args: {name: "model"},
+                },
+                {
+                  name: "--id",
+                  description: "Model ID to use with LLM, defaults to the model name",
+                  args: {name: "id"},
+                },
+                {
+                  name: "--alias",
+                  description: "Alias for the model, can be used multiple times",
+                  args: {name: "alias"},
+                  isRepeatable: true,
+                },
+                {
+                  name: "--key",
+                  description: "Name of a stored key to send to the endpoint, see 'llm keys set'",
+                  args: {name: "key"},
+                },
+                {
+                  name: ["-H", "--header"],
+                  description: "Additional HTTP header",
+                  args: [{name: "text"}, {name: "text"}],
+                  isRepeatable: true,
+                },
+                {
+                  name: "--responses",
+                  description: "Use the Responses API instead of Chat Completions",
+                },
+                {name: "--completion", description: "Use the Completions API"},
+                {name: "--supports-tools", description: "Model supports tool calling"},
+                {name: "--supports-schema", description: "Model supports JSON schema output"},
+                {name: "--vision", description: "Model accepts image attachments"},
+                {name: "--audio", description: "Model accepts audio attachments"},
+                {name: "--reasoning", description: "Model is a reasoning model"},
+                {name: "--service-tier", description: "Model supports the service_tier option"},
+                {name: "--no-stream", description: "Model cannot stream responses"},
+                {
+                  name: "--api-type",
+                  description: "api_type, for Azure OpenAI",
+                  args: {name: "api-type"},
+                },
+                {
+                  name: "--api-version",
+                  description: "api_version, for Azure OpenAI",
+                  args: {name: "api-version"},
+                },
+                {
+                  name: "--api-engine",
+                  description: "api_engine, for Azure OpenAI",
+                  args: {name: "api-engine"},
+                },
+                {
+                  name: "--replace",
+                  description: "Replace an existing record with the same model ID",
+                },
+              ],
+              args: {name: "url"},
             },
             {
-              name: ["-o", "--option"],
-              description: "key/value options for the model",
-              args: [{name: "key"}, {name: "value"}],
-              isRepeatable: true,
+              name: "list",
+              description: "List endpoints saved in extra-openai-models.yaml",
+              options: [{name: "--json", description: "Output as JSON"}],
             },
+            {name: "path", description: "Output the path to the extra-openai-models.yaml file"},
             {
-              name: "--schema",
-              description: "Schema DSL, JSON schema, filepath or ID",
-              args: {name: "schema"},
+              name: "remove",
+              description: "Remove a saved endpoint from extra-openai-models.yaml",
+              args: {name: "model_id"},
             },
-            {
-              name: "--schema-multi",
-              description: "JSON schema to use for multiple results",
-              args: {name: "schema-multi"},
-            },
-            {
-              name: ["-a", "--attachment"],
-              description: "Attachment path or URL or -",
-              args: {name: "attachment", template: "filepaths"},
-            },
-            {
-              name: ["--at", "--attachment-type"],
-              description: "Attachment with explicit mimetype, --at image.jpg image/jpeg",
-              args: [{name: "path", template: "filepaths"}, {name: "mimetype"}],
-              isRepeatable: true,
-            },
-            {
-              name: ["-T", "--tool"],
-              description: "Name of a tool to make available to the model",
-              args: {name: "tool"},
-            },
-            {
-              name: "--functions",
-              description: "Python code block or file path defining functions to register as tools",
-              args: {name: "functions"},
-            },
-            {name: ["--td", "--tools-debug"], description: "Show full details of tool executions"},
-            {
-              name: ["--ta", "--tools-approve"],
-              description: "Manually approve every tool execution",
-            },
-            {
-              name: ["--cl", "--chain-limit"],
-              description: "How many chained tool responses to allow, default 5, set 0 for unlimited",
-              args: {name: "cl"},
-            },
-            {name: "--key", description: "API key or stored key alias to send", args: {name: "key"}},
-            {
-              name: ["-H", "--header"],
-              description: "Additional HTTP header",
-              args: [{name: "name"}, {name: "value"}],
-              isRepeatable: true,
-            },
-            {name: "--responses", description: "Use the Responses API instead of Chat Completions"},
-            {name: "--chat", description: "Start an interactive chat"},
-            {name: "--models", description: "List model IDs from the endpoint and exit"},
-            {name: "--no-stream", description: "Do not stream output"},
-            {name: ["-R", "--hide-reasoning"], description: "Hide reasoning output"},
           ],
-          args: [{name: "url"}, {name: "prompt", isOptional: true}],
         },
         {
           name: "models",
@@ -672,12 +797,12 @@ export default {
     },
     {
       name: "similar",
-      description: "Return top N similar IDs from a collection using cosine similarity.",
+      description: "Return top N similar IDs from a collection using cosine...",
       options: [
         {
           name: ["-i", "--input"],
           description: "File to embed for comparison",
-          args: {name: "path", template: "filepaths"},
+          args: {name: "input", template: "filepaths"},
         },
         {
           name: ["-c", "--content"],
@@ -685,6 +810,17 @@ export default {
           args: {name: "content"},
         },
         {name: "--binary", description: "Treat input as binary data"},
+        {
+          name: ["-a", "--attachment"],
+          description: "Attachment path or URL or -",
+          args: {name: "attachment"},
+        },
+        {
+          name: ["--at", "--attachment-type"],
+          description: "Attachment with explicit mimetype, --at image.jpg image/jpeg",
+          args: [{name: "text"}, {name: "text"}],
+          isRepeatable: true,
+        },
         {
           name: ["-n", "--number"],
           description: "Number of results to return",
@@ -717,7 +853,7 @@ export default {
       subcommands: [
         {
           name: "list",
-          description: "List available tools, optionally including tools supported by a model",
+          description: "List available tools, optionally including tools supported by a...",
           options: [
             {name: "--json", description: "Output as JSON"},
             {
@@ -760,12 +896,12 @@ export default {
     {
       name: ["-a", "--attachment"],
       description: "Attachment path or URL or -",
-      args: {name: "attachment", template: "filepaths"},
+      args: {name: "attachment"},
     },
     {
       name: ["--at", "--attachment-type"],
       description: "Attachment with explicit mimetype, --at image.jpg image/jpeg",
-      args: [{name: "path", template: "filepaths"}, {name: "mimetype"}],
+      args: [{name: "text"}, {name: "text"}],
       isRepeatable: true,
     },
     {
@@ -788,7 +924,7 @@ export default {
     {
       name: ["-o", "--option"],
       description: "key/value options for the model",
-      args: [{name: "key"}, {name: "value"}],
+      args: [{name: "text"}, {name: "text"}],
       isRepeatable: true,
     },
     {name: "--options", description: "Show options for the selected model"},
@@ -801,6 +937,7 @@ export default {
       name: "--schema-multi",
       description: "Schema for multiple results",
       args: {name: "schema-multi"},
+      isRepeatable: true,
     },
     {
       name: ["-f", "--fragment"],
@@ -816,12 +953,11 @@ export default {
       name: ["-t", "--template"],
       description: "Template to use; can be repeated to combine templates",
       args: {name: "template"},
-      isRepeatable: true,
     },
     {
       name: ["-p", "--param"],
       description: "Parameters for template",
-      args: [{name: "name"}, {name: "value"}],
+      args: [{name: "text"}, {name: "text"}],
       isRepeatable: true,
     },
     {name: "--no-stream", description: "Do not stream output"},

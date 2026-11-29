@@ -1,14 +1,15 @@
-// From codex --help and the help of each subcommand, Codex CLI 0.166.0, 2026-11-02.
+// From codex --help and the help of each subcommand, Codex CLI 0.172.0, 2026-11-29.
 export default {
   name: "codex",
   subcommands: [
     {
       name: "agents",
-      description: "Browse all agent sessions on the shared local app-server daemon",
+      description: "Open the agent command center to browse and switch sessions",
       options: [
+        {name: "--no-daemon", description: "Run the agents overview with an embedded app server"},
         {
           name: "--remote",
-          description: "Connect the TUI to a remote app server endpoint.",
+          description: "Connect the TUI to a remote app server endpoint",
           args: {name: "addr"},
         },
         {
@@ -46,7 +47,7 @@ export default {
           args: [
             {
               name: "session_id",
-              description: "Conversation/session id (UUID) or thread name",
+              description: "Conversation/session id (UUID) or thread name.",
               isOptional: true,
             },
             {
@@ -108,6 +109,18 @@ export default {
       ],
       options: [
         {
+          name: "--remote",
+          description: "Connect to an existing app server",
+          args: {name: "addr"},
+          isPersistent: true,
+        },
+        {
+          name: "--remote-auth-token-env",
+          description: "Environment variable containing the remote WebSocket bearer token",
+          args: {name: "env_var"},
+          isPersistent: true,
+        },
+        {
           name: "--strict-config",
           description: "Error out when config.toml contains fields that are not recognized by this version of Codex",
           isPersistent: true,
@@ -115,7 +128,8 @@ export default {
         {
           name: ["-i", "--image"],
           description: "Optional image(s) to attach to the initial prompt",
-          args: {name: "file", isVariadic: true, template: "filepaths"},
+          args: {name: "file", template: "filepaths"},
+          isRepeatable: true,
         },
         {
           name: ["-m", "--model"],
@@ -189,6 +203,11 @@ export default {
           isPersistent: true,
         },
         {
+          name: "--trust",
+          description: "Save trust for this project and future chats, including MCP commands outside the sandbox",
+          isPersistent: true,
+        },
+        {
           name: "--ephemeral",
           description: "Run without persisting session files to disk",
           isPersistent: true,
@@ -223,7 +242,7 @@ export default {
         },
         {name: ["-V", "--version"], description: "Print version"},
       ],
-      args: {name: "prompt", description: "Initial instructions for the agent", isOptional: true},
+      args: {name: "prompt", description: "Initial instructions for the agent.", isOptional: true},
     },
     {
       name: "review",
@@ -232,6 +251,10 @@ export default {
         {
           name: "--strict-config",
           description: "Error out when config.toml contains fields that are not recognized by this version of Codex",
+        },
+        {
+          name: "--trust",
+          description: "Save trust for this project and future chats, including MCP commands outside the sandbox",
         },
         {name: "--uncommitted", description: "Review staged, unstaged, and untracked changes"},
         {
@@ -291,7 +314,7 @@ export default {
           options: [
             {
               name: "--env",
-              description: "Environment variables to set when launching the server. Only valid with stdio servers",
+              description: "Environment variables to set when launching the server",
               args: {name: "KEY=VALUE"},
             },
             {
@@ -301,7 +324,7 @@ export default {
             },
             {
               name: "--bearer-token-env-var",
-              description: "Optional environment variable to read for a bearer token. Only valid with streamable HTTP servers",
+              description: "Optional environment variable to read for a bearer token",
               args: {name: "env_var"},
             },
             {
@@ -381,7 +404,7 @@ export default {
             {name: "--json", description: "Output install result as JSON"},
           ],
           args: {
-            name: "plugin[@marketplace]",
+            name: "PLUGIN[@MARKETPLACE",
             description: "Plugin selector to install: either PLUGIN@MARKETPLACE or PLUGIN with --marketplace",
           },
         },
@@ -416,9 +439,8 @@ export default {
                 },
                 {
                   name: "--sparse",
-                  description: "Sparse checkout path for Git marketplace sources. Can be repeated",
+                  description: "Sparse checkout path for Git marketplace sources",
                   args: {name: "path", template: "filepaths"},
-                  isRepeatable: true,
                 },
                 {name: "--json", description: "Output add result as JSON"},
               ],
@@ -462,7 +484,7 @@ export default {
             {name: "--json", description: "Output remove result as JSON"},
           ],
           args: {
-            name: "plugin[@marketplace]",
+            name: "PLUGIN[@MARKETPLACE",
             description: "Plugin selector to remove: either PLUGIN@MARKETPLACE or PLUGIN with --marketplace",
           },
         },
@@ -599,7 +621,7 @@ export default {
         },
         {
           name: "--analytics-default-enabled",
-          description: "Controls whether analytics are enabled by default.",
+          description: "Controls whether analytics are enabled by default",
         },
         {
           name: "--ws-auth",
@@ -714,8 +736,9 @@ export default {
         },
         {
           name: "--sandbox-state-readable-root",
-          description: "Add a readable root to the supplied sandbox state. Repeat for multiple roots",
+          description: "Add a readable root to the supplied sandbox state",
           args: {name: "sandbox_state_readable_root"},
+          isRepeatable: true,
         },
         {
           name: "--sandbox-state-disable-network",
@@ -750,6 +773,12 @@ export default {
           description: "While the command runs, capture macOS sandbox denials via `log stream` and print them after exit",
         },
       ],
+      args: {
+        name: "command",
+        description: "Full command args to run under seatbelt",
+        isOptional: true,
+        isVariadic: true,
+      },
     },
     {
       name: "debug",
@@ -777,7 +806,8 @@ export default {
             {
               name: ["-i", "--image"],
               description: "Optional image(s) to attach to the user prompt",
-              args: {name: "file", isVariadic: true, template: "filepaths"},
+              args: {name: "file", template: "filepaths"},
+              isRepeatable: true,
             },
           ],
           args: {
@@ -808,7 +838,7 @@ export default {
         },
         {
           name: "--remote",
-          description: "Connect the TUI to a remote app server endpoint.",
+          description: "Connect the TUI to a remote app server endpoint",
           args: {name: "addr"},
         },
         {
@@ -823,7 +853,8 @@ export default {
         {
           name: ["-i", "--image"],
           description: "Optional image(s) to attach to the initial prompt",
-          args: {name: "file", isVariadic: true, template: "filepaths"},
+          args: {name: "file", template: "filepaths"},
+          isRepeatable: true,
         },
         {name: ["-m", "--model"], description: "Model the agent should use", args: {name: "model"}},
         {name: "--oss", description: "Use open-source provider"},
@@ -886,7 +917,10 @@ export default {
           },
         },
         {name: "--search", description: "Enable live web search"},
-        {name: "--no-alt-screen", description: "Disable alternate screen mode"},
+        {
+          name: "--no-alt-screen",
+          description: "Disable alternate screen mode Runs the TUI in inline mode, preserving terminal scrollback history",
+        },
         {
           name: "--no-daemon",
           description: "Run without the shared background server, even if it is already running",
@@ -894,7 +928,7 @@ export default {
         {name: ["-V", "--version"], description: "Print version"},
       ],
       args: [
-        {name: "session_id", description: "Session id (UUID) or session name", isOptional: true},
+        {name: "session_id", description: "Session id (UUID) or session name.", isOptional: true},
         {name: "prompt", description: "Optional user prompt to start the session", isOptional: true},
       ],
     },
@@ -914,7 +948,7 @@ export default {
         },
         {
           name: "--remote",
-          description: "Connect the TUI to a remote app server endpoint.",
+          description: "Connect the TUI to a remote app server endpoint",
           args: {name: "addr"},
         },
         {
@@ -931,16 +965,6 @@ export default {
           name: "--strict-config",
           description: "Error out when config.toml contains fields that are not recognized by this version of Codex",
         },
-        {
-          name: ["-c", "--config"],
-          description: "Override a startup configuration value (key=value). Queued messages use the thread's model.",
-          args: {name: "key=value"},
-        },
-        {
-          name: ["-C", "--cd"],
-          description: "Tell the agent to use the specified directory as its working root",
-          args: {name: "dir", template: "folders"},
-        },
       ],
     },
     {
@@ -949,7 +973,7 @@ export default {
       options: [
         {
           name: "--remote",
-          description: "Connect the TUI to a remote app server endpoint.",
+          description: "Connect the TUI to a remote app server endpoint",
           args: {name: "addr"},
         },
         {
@@ -960,7 +984,8 @@ export default {
         {
           name: ["-i", "--image"],
           description: "Optional image(s) to attach to the initial prompt",
-          args: {name: "file", isVariadic: true, template: "filepaths"},
+          args: {name: "file", template: "filepaths"},
+          isRepeatable: true,
         },
         {name: ["-m", "--model"], description: "Model the agent should use", args: {name: "model"}},
         {name: "--oss", description: "Use open-source provider"},
@@ -1021,7 +1046,7 @@ export default {
       options: [
         {
           name: "--remote",
-          description: "Connect the TUI to a remote app server endpoint.",
+          description: "Connect the TUI to a remote app server endpoint",
           args: {name: "addr"},
         },
         {
@@ -1032,7 +1057,8 @@ export default {
         {
           name: ["-i", "--image"],
           description: "Optional image(s) to attach to the initial prompt",
-          args: {name: "file", isVariadic: true, template: "filepaths"},
+          args: {name: "file", template: "filepaths"},
+          isRepeatable: true,
         },
         {name: ["-m", "--model"], description: "Model the agent should use", args: {name: "model"}},
         {name: "--oss", description: "Use open-source provider"},
@@ -1081,7 +1107,7 @@ export default {
           name: "--strict-config",
           description: "Error out when config.toml contains fields that are not recognized by this version of Codex",
         },
-        {name: "--force", description: "Delete without prompting. SESSION must be a UUID"},
+        {name: "--force", description: "Delete without prompting"},
       ],
       args: {
         name: "session",
@@ -1092,10 +1118,7 @@ export default {
       name: "migrate-rollouts",
       description: "Inspect or migrate legacy local sessions to paginated thread history",
       options: [
-        {
-          name: "--apply",
-          description: "Publish the migration. Without this flag the command only reports eligible sessions",
-        },
+        {name: "--apply", description: "Publish the migration"},
         {
           name: "--thread",
           description: "Restrict inspection or migration to one or more thread IDs",
@@ -1113,13 +1136,6 @@ export default {
     {
       name: "migrate-nfs-db",
       description: "[experimental] Migrate configured SQLite databases to DELETE mode in place",
-      options: [
-        {
-          name: "--staging-dir",
-          description: "Use a local directory with space for the database and WAL files",
-          args: {name: "staging_dir", template: "folders"},
-        },
-      ],
     },
     {
       name: "unarchive",
@@ -1127,7 +1143,7 @@ export default {
       options: [
         {
           name: "--remote",
-          description: "Connect the TUI to a remote app server endpoint.",
+          description: "Connect the TUI to a remote app server endpoint",
           args: {name: "addr"},
         },
         {
@@ -1138,7 +1154,8 @@ export default {
         {
           name: ["-i", "--image"],
           description: "Optional image(s) to attach to the initial prompt",
-          args: {name: "file", isVariadic: true, template: "filepaths"},
+          args: {name: "file", template: "filepaths"},
+          isRepeatable: true,
         },
         {name: ["-m", "--model"], description: "Model the agent should use", args: {name: "model"}},
         {name: "--oss", description: "Use open-source provider"},
@@ -1204,7 +1221,7 @@ export default {
         },
         {
           name: "--remote",
-          description: "Connect the TUI to a remote app server endpoint.",
+          description: "Connect the TUI to a remote app server endpoint",
           args: {name: "addr"},
         },
         {
@@ -1219,7 +1236,8 @@ export default {
         {
           name: ["-i", "--image"],
           description: "Optional image(s) to attach to the initial prompt",
-          args: {name: "file", isVariadic: true, template: "filepaths"},
+          args: {name: "file", template: "filepaths"},
+          isRepeatable: true,
         },
         {name: ["-m", "--model"], description: "Model the agent should use", args: {name: "model"}},
         {name: "--oss", description: "Use open-source provider"},
@@ -1282,7 +1300,10 @@ export default {
           },
         },
         {name: "--search", description: "Enable live web search"},
-        {name: "--no-alt-screen", description: "Disable alternate screen mode"},
+        {
+          name: "--no-alt-screen",
+          description: "Disable alternate screen mode Runs the TUI in inline mode, preserving terminal scrollback history",
+        },
         {
           name: "--no-daemon",
           description: "Run without the shared background server, even if it is already running",
@@ -1290,7 +1311,7 @@ export default {
         {name: ["-V", "--version"], description: "Print version"},
       ],
       args: [
-        {name: "session_id", description: "Conversation/session id (UUID)", isOptional: true},
+        {name: "session_id", description: "Conversation/session id (UUID).", isOptional: true},
         {name: "prompt", description: "Optional user prompt to start the session", isOptional: true},
       ],
     },
@@ -1381,62 +1402,6 @@ export default {
               description: "Destination exec-server WebSocket URL",
               args: {name: "url"},
             },
-            {
-              name: "--strict-config",
-              description: "Error out when config.toml contains fields that are not recognized by this version of Codex",
-            },
-            {
-              name: "--linux-sandbox-pid-namespace",
-              description: "Linux PID namespace: isolate (default) or inherit",
-              args: {name: "mode"},
-            },
-            {
-              name: "--proxy-private-ips-via-upstream",
-              description: "Allow permitted private IP destinations to use the configured upstream proxy",
-            },
-            {
-              name: "--remote",
-              description: "Register this exec-server as a remote environment using the given base URL",
-              args: {name: "url"},
-            },
-            {
-              name: "--remote-transport",
-              description: "Transport used for the remote executor connection",
-              args: {name: "remote_transport", suggestions: ["noise", "direct"]},
-            },
-            {
-              name: "--environment-id",
-              description: "Environment id to attach to when registering remotely",
-              args: {name: "id"},
-            },
-            {name: "--name", description: "Human-readable environment name", args: {name: "name"}},
-            {
-              name: "--use-agent-identity-auth",
-              description: "Use Agent Identity auth from CODEX_ACCESS_TOKEN for remote registration",
-            },
-            {
-              name: "--executor-credential-stdin",
-              description: "Read rotating executor credentials from stdin; exit when the pipe closes",
-            },
-            {
-              name: "--aws-sigv4",
-              description: "Sign Direct registration and WebSocket handshake requests with AWS SigV4",
-            },
-            {
-              name: "--aws-profile",
-              description: "AWS profile used for SigV4 authentication",
-              args: {name: "profile"},
-            },
-            {
-              name: "--aws-region",
-              description: "AWS signing region. Uses the SDK region chain when omitted",
-              args: {name: "region"},
-            },
-            {name: "--aws-service", description: "AWS signing service", args: {name: "service"}},
-            {
-              name: "--exit-on-stdin-close",
-              description: "Exit when the parent-owned standard-input pipe closes",
-            },
           ],
         },
       ],
@@ -1444,26 +1409,36 @@ export default {
         {
           name: "--strict-config",
           description: "Error out when config.toml contains fields that are not recognized by this version of Codex",
+          isPersistent: true,
         },
         {
           name: "--linux-sandbox-pid-namespace",
           description: "Linux PID namespace: isolate (default) or inherit",
           args: {name: "mode"},
+          isPersistent: true,
+        },
+        {
+          name: "--linux-sandbox-transparent-tcp",
+          description: "Route managed Linux sandbox TCP through the SOCKS proxy",
+          isPersistent: true,
+        },
+        {
+          name: "--tcp-upstream-proxy",
+          description: "Require this HTTP CONNECT proxy for raw TCP from the managed SOCKS listener",
+          args: {name: "HOST:PORT"},
+          isPersistent: true,
         },
         {
           name: "--proxy-private-ips-via-upstream",
           description: "Allow permitted private IP destinations to use the configured upstream proxy",
+          isPersistent: true,
         },
         {
           name: "--concurrent-requests",
           description: "Maximum number of requests to process concurrently on each connection",
           args: {name: "count"},
         },
-        {
-          name: "--listen",
-          description: "Transport endpoint URL. Supported values: `ws://IP:PORT` (default), `stdio`, `stdio://`",
-          args: {name: "url"},
-        },
+        {name: "--listen", description: "Transport endpoint URL", args: {name: "url"}},
         {
           name: "--ws-auth",
           description: "Authentication mode for incoming WebSocket connections",
@@ -1503,44 +1478,73 @@ export default {
           name: "--remote",
           description: "Register this exec-server as a remote environment using the given base URL",
           args: {name: "url"},
+          isPersistent: true,
         },
         {
           name: "--remote-transport",
           description: "Transport used for the remote executor connection",
           args: {name: "remote_transport", suggestions: ["noise", "direct"]},
+          isPersistent: true,
         },
         {
           name: "--environment-id",
           description: "Environment id to attach to when registering remotely",
           args: {name: "id"},
+          isPersistent: true,
         },
-        {name: "--name", description: "Human-readable environment name", args: {name: "name"}},
+        {
+          name: "--name",
+          description: "Human-readable environment name",
+          args: {name: "name"},
+          isPersistent: true,
+        },
         {
           name: "--use-agent-identity-auth",
           description: "Use Agent Identity auth from CODEX_ACCESS_TOKEN for remote registration",
+          isPersistent: true,
+        },
+        {
+          name: "--registration-bearer-stdin",
+          description: "Read one registration bearer from stdin",
+          isPersistent: true,
         },
         {
           name: "--executor-credential-stdin",
           description: "Read rotating executor credentials from stdin; exit when the pipe closes",
+          isPersistent: true,
         },
+        {
+          name: "--chatgpt-token-stdin",
+          description: "Read a ChatGPT access token from stdin for HTTPS registration",
+        },
+        {name: "--chatgpt-account-id", description: "ChatGPT account ID", args: {name: "id"}},
         {
           name: "--aws-sigv4",
           description: "Sign Direct registration and WebSocket handshake requests with AWS SigV4",
+          isPersistent: true,
         },
         {
           name: "--aws-profile",
           description: "AWS profile used for SigV4 authentication",
           args: {name: "profile"},
+          isPersistent: true,
         },
         {
           name: "--aws-region",
-          description: "AWS signing region. Uses the SDK region chain when omitted",
+          description: "AWS signing region",
           args: {name: "region"},
+          isPersistent: true,
         },
-        {name: "--aws-service", description: "AWS signing service", args: {name: "service"}},
+        {
+          name: "--aws-service",
+          description: "AWS signing service",
+          args: {name: "service"},
+          isPersistent: true,
+        },
         {
           name: "--exit-on-stdin-close",
-          description: "Exit when the parent-owned standard-input pipe closes",
+          description: "Exit when the parent-owned standard-input pipe closes [env: CODEX_EXEC_SERVER_EXIT_ON_STDIN_CLOSE=]",
+          isPersistent: true,
         },
       ],
     },
@@ -1571,21 +1575,19 @@ export default {
     },
     {
       name: "--enable",
-      description: "Enable a feature (repeatable). Equivalent to `-c features.<name>=true`",
+      description: "Enable a feature (repeatable)",
       args: {name: "feature"},
       isRepeatable: true,
-      isPersistent: true,
     },
     {
       name: "--disable",
-      description: "Disable a feature (repeatable). Equivalent to `-c features.<name>=false`",
+      description: "Disable a feature (repeatable)",
       args: {name: "feature"},
       isRepeatable: true,
-      isPersistent: true,
     },
     {
       name: "--remote",
-      description: "Connect the TUI to a remote app server endpoint.",
+      description: "Connect the TUI to a remote app server endpoint",
       args: {name: "addr"},
     },
     {
@@ -1600,7 +1602,8 @@ export default {
     {
       name: ["-i", "--image"],
       description: "Optional image(s) to attach to the initial prompt",
-      args: {name: "file", isVariadic: true, template: "filepaths"},
+      args: {name: "file", template: "filepaths"},
+      isRepeatable: true,
     },
     {name: ["-m", "--model"], description: "Model the agent should use", args: {name: "model"}},
     {name: "--oss", description: "Use open-source provider"},
@@ -1657,7 +1660,10 @@ export default {
       },
     },
     {name: "--search", description: "Enable live web search"},
-    {name: "--no-alt-screen", description: "Disable alternate screen mode"},
+    {
+      name: "--no-alt-screen",
+      description: "Disable alternate screen mode Runs the TUI in inline mode, preserving terminal scrollback history",
+    },
     {
       name: "--no-daemon",
       description: "Run without the shared background server, even if it is already running",

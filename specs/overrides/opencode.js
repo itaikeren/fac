@@ -1,4 +1,4 @@
-// From opencode --help and the help of each subcommand, opencode 1.19.5, 2026-11-02.
+// From opencode --help and the help of each subcommand, opencode 1.19.6, 2026-11-29.
 export default {
   name: "opencode",
   subcommands: [

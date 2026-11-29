@@ -1,4 +1,4 @@
-// From amp --help and the help of each subcommand, Amp CLI 0.0.1793606440-g4c7784, 2026-11-02.
+// From amp --help and the help of each subcommand, Amp CLI 0.0.1795939239-g2d9651, 2026-11-29.
 export default {
   name: "amp",
   subcommands: [
@@ -28,10 +28,61 @@ export default {
         {
           name: "provider",
           description: "Run self-hosted orbs from inside your network by pulling lifecycle jobs from Amp over HTTPS",
+          subcommands: [
+            {
+              name: "setup-url",
+              description: "From a spawn hook, show the user an Open Setup Page card for this orb while the spawn waits on them.",
+              options: [{name: "--clear", description: "Remove the card, such as once the container exists"}],
+              args: [
+                {
+                  name: "orb-id",
+                  description: "The sandbox the spawn is for: the ORB_ID of the spawn job",
+                },
+                {
+                  name: "url",
+                  description: "The https page to show; omit with --clear",
+                  isOptional: true,
+                },
+              ],
+            },
+            {
+              name: "create",
+              description: "Create a self-hosted orb provider and save its token with your Amp credentials, where amp orb provider reads it",
+              options: [
+                {
+                  name: "--workspace",
+                  description: "Create it for a workspace instead of for yourself",
+                  args: {name: "namespace", isOptional: true},
+                },
+              ],
+            },
+            {
+              name: "set-default",
+              description: "Make a self-hosted orb provider your Default Orb for new threads; pass builtin for Amp's built-in orbs",
+              options: [
+                {
+                  name: "--workspace",
+                  description: "Set the default for a workspace instead of for yourself; needs a workspace admin",
+                  args: {name: "namespace", isOptional: true},
+                },
+              ],
+            },
+            {
+              name: "ensure",
+              description: "Create your personal self-hosted orb provider, or give it a new token when this machine does not...",
+              options: [
+                {name: "--default", description: "Also make it your Default Orb for new threads"},
+                {
+                  name: "--print-token",
+                  description: "Write a new token to stdout instead of saving it",
+                },
+              ],
+            },
+          ],
           options: [
             {
               name: "--token",
-              description: "Orb provider token from workspace settings (aop_live_…); defaults to AMP_ORB_PROVIDER_TOKEN",
+              description: "Orb provider token (aop_live_…); defaults to AMP_ORB_PROVIDER_TOKEN, then the token amp orb provider create saved",
               args: {name: "token"},
             },
             {
@@ -50,7 +101,21 @@ export default {
         {
           name: "portal",
           description: "Register a portal for an existing process and print its URL; use \"amp orb service start\" for long-lived servers",
-          subcommands: [{name: "access", description: "Set portal access"}],
+          subcommands: [
+            {name: "access", description: "Set portal access"},
+            {
+              name: "list",
+              description: "List the thread's portals that have a custom hostname or public access",
+              options: [
+                {
+                  name: "--thread",
+                  description: "Thread URL or ID (defaults to AMP_THREAD_ID)",
+                  args: {name: "thread"},
+                },
+                {name: "--json", description: "Print JSON output"},
+              ],
+            },
+          ],
           options: [
             {
               name: "--thread",
@@ -66,11 +131,6 @@ export default {
               name: "--name",
               description: "Portal manifest name; writes .amp/portals/<name>.json (defaults to portal-<port>)",
               args: {name: "manifest-name"},
-            },
-            {
-              name: "--title",
-              description: "Portal tab title; writes the portal manifest .amp/portals/<name>.json (defaults to the manifest name)",
-              args: {name: "title"},
             },
             {
               name: "--description",
@@ -247,7 +307,7 @@ export default {
     },
     {
       name: "net",
-      description: "Amp Net: send an orb’s outbound traffic through an exit node on your own machine (for example a residential connection)",
+      description: "Orb Network Routing: let an orb use your computer’s network connection, for sites that block the cloud",
       subcommands: [
         {
           name: "exit-node",
@@ -276,22 +336,19 @@ export default {
         },
         {
           name: "route",
-          description: "In an orb: send this orb’s traffic through one of your exit nodes (by ID or hostname).",
+          description: "In an orb: `on` sends this orb’s traffic through any of your computers that share their network...",
           options: [
-            {
-              name: "--system",
-              description: "Stop routing through an exit node and use the orb’s own network",
-            },
+            {name: "--system", description: "Same as `off`: use the orb’s own network"},
             {
               name: "--wait",
-              description: "How long to wait for the exit node to connect before giving up (0 to return immediately)",
+              description: "How long to wait for an exit node to connect before giving up (0 to return immediately)",
               args: {name: "seconds"},
             },
           ],
         },
         {
           name: "status",
-          description: "In an orb: show whether Amp Net is configured and which exit node is connected",
+          description: "In an orb: show whether it uses your computer’s network connection, and which computer",
           options: [{name: "--json", description: "Print machine-readable JSON"}],
         },
         {
@@ -313,7 +370,10 @@ export default {
       name: "profile",
       description: "Amp Profiles: the orb Desktop Chrome’s sign-ins, saved passwords, and site data, saved by Amp so...",
       subcommands: [
-        {name: "list", description: "List your profiles and mark the one this orb uses"},
+        {
+          name: "list",
+          description: "List your profiles with their IDs and mark the one this orb uses",
+        },
         {name: "create", description: "Create an empty profile"},
         {name: "rename", description: "Rename a profile; threads using it keep using it"},
         {
@@ -466,7 +526,7 @@ export default {
     {name: "last", description: "[alias: l] Continue the last thread"},
     {
       name: "report-bug",
-      description: "[alias: report, diagnostics] Report a bug with diagnostics from the amp --no-tui runner in this directory",
+      description: "[alias: report, diagnostics] Report a bug with diagnostics from the amp --no-tui runner in this...",
     },
     {
       name: "threads",
@@ -526,10 +586,6 @@ export default {
         {
           name: "context",
           description: "[alias: analyze-context] Analyze the current context for a thread",
-        },
-        {
-          name: "visibility",
-          description: "[alias: v] Show or set default visibility for this repository",
         },
         {
           name: "search",
@@ -671,6 +727,103 @@ export default {
               ],
             },
             {
+              name: "cursor",
+              description: "Import Cursor chats from this machine",
+              options: [
+                {
+                  name: "--all",
+                  description: "Import every recent Cursor conversation on this machine",
+                },
+                {
+                  name: "--max-age",
+                  description: "With --all, only import conversations updated within this many days; 0 for no limit",
+                  args: {name: "days"},
+                },
+                {
+                  name: "--limit",
+                  description: "Maximum number of conversations to import with --all",
+                  args: {name: "n"},
+                },
+                {
+                  name: "--dry-run",
+                  description: "Read and convert conversations without creating Amp threads",
+                },
+                {
+                  name: "--expect-user-email",
+                  description: "Require the Amp CLI to be signed in as this email",
+                  args: {name: "email"},
+                },
+                {
+                  name: "--recheck",
+                  description: "With --all, ignore the local record of past imports and ask the server again (use after deleting imported threads)",
+                },
+                {
+                  name: "--reimport",
+                  description: "Import conversations again even if already imported, replacing the messages of their existing Amp threads",
+                },
+                {
+                  name: "--json",
+                  description: "Write progress as one JSON object per line (used by the Amp Mac app to run imports in the background)",
+                },
+                {
+                  name: "--cursor-dir",
+                  description: "Cursor editor User directory, which holds globalStorage/state.vscdb (defaults to...",
+                  args: {name: "path", template: "folders"},
+                },
+                {
+                  name: "--cursor-data-dir",
+                  description: "Cursor CLI data directory, which holds projects/*/agent-transcripts (defaults to $CURSOR_DATA_DIR or ~/.cursor)",
+                  args: {name: "path", template: "folders"},
+                },
+              ],
+            },
+            {
+              name: "devin",
+              description: "[alias: windsurf] Import Devin Local sessions (Devin Desktop, formerly Windsurf, and the devin CLI)",
+              options: [
+                {
+                  name: "--all",
+                  description: "Import every recent Devin conversation on this machine",
+                },
+                {
+                  name: "--max-age",
+                  description: "With --all, only import conversations updated within this many days; 0 for no limit",
+                  args: {name: "days"},
+                },
+                {
+                  name: "--limit",
+                  description: "Maximum number of conversations to import with --all",
+                  args: {name: "n"},
+                },
+                {
+                  name: "--dry-run",
+                  description: "Read and convert conversations without creating Amp threads",
+                },
+                {
+                  name: "--expect-user-email",
+                  description: "Require the Amp CLI to be signed in as this email",
+                  args: {name: "email"},
+                },
+                {
+                  name: "--recheck",
+                  description: "With --all, ignore the local record of past imports and ask the server again (use after deleting imported threads)",
+                },
+                {
+                  name: "--reimport",
+                  description: "Import conversations again even if already imported, replacing the messages of their existing Amp threads",
+                },
+                {
+                  name: "--json",
+                  description: "Write progress as one JSON object per line (used by the Amp Mac app to run imports in the background)",
+                },
+                {
+                  name: "--devin-dir",
+                  description: "Devin data directory, which holds cli/sessions.db (defaults to $DEVIN_SESSIONS_DIR...",
+                  args: {name: "path", template: "folders"},
+                },
+              ],
+            },
+            {
               name: "opencode",
               description: "Import OpenCode sessions from this machine",
               options: [
@@ -759,6 +912,52 @@ export default {
                 },
               ],
             },
+            {
+              name: "conductor",
+              description: "Import Conductor chats from this Mac",
+              options: [
+                {
+                  name: "--all",
+                  description: "Import every recent Conductor conversation on this machine",
+                },
+                {
+                  name: "--max-age",
+                  description: "With --all, only import conversations updated within this many days; 0 for no limit",
+                  args: {name: "days"},
+                },
+                {
+                  name: "--limit",
+                  description: "Maximum number of conversations to import with --all",
+                  args: {name: "n"},
+                },
+                {
+                  name: "--dry-run",
+                  description: "Read and convert conversations without creating Amp threads",
+                },
+                {
+                  name: "--expect-user-email",
+                  description: "Require the Amp CLI to be signed in as this email",
+                  args: {name: "email"},
+                },
+                {
+                  name: "--recheck",
+                  description: "With --all, ignore the local record of past imports and ask the server again (use after deleting imported threads)",
+                },
+                {
+                  name: "--reimport",
+                  description: "Import conversations again even if already imported, replacing the messages of their existing Amp threads",
+                },
+                {
+                  name: "--json",
+                  description: "Write progress as one JSON object per line (used by the Amp Mac app to run imports in the background)",
+                },
+                {
+                  name: "--conductor-db",
+                  description: "Conductor database (defaults to ~/Library/Application Support/com.conductor.app/conductor.db)",
+                  args: {name: "path", template: "filepaths"},
+                },
+              ],
+            },
           ],
         },
         {name: "rename", description: "[alias: r] Rename a thread"},
@@ -789,26 +988,12 @@ export default {
         {
           name: "list",
           description: "[alias: ls] List all active tools (including MCP tools)",
-          options: [
-            {name: "--json", description: "output as a single JSON array"},
-            {
-              name: "--mode",
-              description: "filter tools by agent mode (default: medium)",
-              args: {name: "mode"},
-            },
-          ],
+          options: [{name: "--json", description: "output as a single JSON array"}],
         },
         {
           name: "show",
           description: "Show details about an active tool",
-          options: [
-            {name: "--json", description: "output as a single JSON object"},
-            {
-              name: "--mode",
-              description: "filter tools by agent mode (default: medium)",
-              args: {name: "mode"},
-            },
-          ],
+          options: [{name: "--json", description: "output as a single JSON object"}],
           args: {name: "tool", description: "The tool for which to show details"},
         },
       ],
@@ -1083,7 +1268,7 @@ export default {
               options: [
                 {
                   name: "--auth",
-                  description: "Authentication type: oauth, bearer, none, or workload-identity (staff access required).",
+                  description: "Authentication type: oauth, bearer, none, or workload-identity. The default is automatic detection",
                   args: {name: "type"},
                 },
                 {
@@ -1118,7 +1303,7 @@ export default {
                 {name: "--url", description: "New server URL", args: {name: "url"}},
                 {
                   name: "--auth",
-                  description: "Authentication type: oauth, bearer, none, or workload-identity (staff access required)",
+                  description: "Authentication type: oauth, bearer, none, or workload-identity",
                   args: {name: "type"},
                 },
                 {
@@ -1297,6 +1482,7 @@ export default {
                 name: "connection-id",
                 description: "ID of the model provider key to update, or an alias for your sole subscription of that type...",
                 suggestions: [
+                  "antigravity_sub",
                   "github_copilot",
                   "claude_sub",
                   "cursor_sub",
@@ -1313,6 +1499,7 @@ export default {
                 name: "connection-id",
                 description: "ID of the model provider key to update, or an alias for your sole subscription of that type...",
                 suggestions: [
+                  "antigravity_sub",
                   "github_copilot",
                   "claude_sub",
                   "cursor_sub",
@@ -1329,6 +1516,7 @@ export default {
                   name: "connection-id",
                   description: "ID of the model provider key to move, or an alias for your sole subscription of that type...",
                   suggestions: [
+                    "antigravity_sub",
                     "github_copilot",
                     "claude_sub",
                     "cursor_sub",
@@ -1420,7 +1608,7 @@ export default {
                 },
                 {
                   name: "--base-url",
-                  description: "custom-url base URL, using HTTPS; optional for deepseek, zai, alibaba, kimi, fireworks, baseten, nvidia",
+                  description: "custom-url base URL, using HTTPS; optional for deepseek, zai, alibaba, kimi, fireworks, baseten, nvidia, boundless",
                   args: {name: "url"},
                 },
                 {
@@ -1490,7 +1678,7 @@ export default {
                 },
                 {
                   name: "--router-options",
-                  description: "typed request options for the selected dedicated gateway",
+                  description: "typed request options for openrouter, vercel, or cloudflare",
                   args: {name: "json"},
                 },
                 {
@@ -1500,7 +1688,7 @@ export default {
               ],
               args: {
                 name: "router",
-                description: "Provider to add: ollama-cloud, openrouter, vercel, cloudflare, google-cloud-agent-platform...",
+                description: "Provider to add: ollama-cloud, openrouter, vercel, cloudflare, ngrok, google-cloud-agent-platform...",
               },
             },
             {
@@ -1599,7 +1787,7 @@ export default {
                 },
                 {
                   name: "--router-options",
-                  description: "new typed request options for the dedicated gateway",
+                  description: "new typed request options for openrouter, vercel, or cloudflare",
                   args: {name: "json"},
                 },
                 {
@@ -1784,7 +1972,7 @@ export default {
     },
     {
       name: "domains",
-      description: "Manage custom domains for sites",
+      description: "Manage custom domains for portals and Box apps",
       subcommands: [
         {
           name: "list",
@@ -1896,6 +2084,16 @@ export default {
             {name: "--commit-author", description: "Git commit author", args: {name: "author"}},
             {name: "--name", description: "Rename the project", args: {name: "name"}},
             {
+              name: "--orb-provider",
+              description: "Orb provider for new threads: 'builtin' for Amp's orbs, a self-hosted provider's name or config ID...",
+              args: {name: "provider"},
+            },
+            {
+              name: "--orb-type",
+              description: "Orb type on the project's self-hosted orb provider, or '' for the provider's default",
+              args: {name: "name"},
+            },
+            {
               name: "--additional-repository",
               description: "Replace additional repositories (repeatable)",
               args: {name: "url"},
@@ -1955,7 +2153,11 @@ export default {
             },
           ],
         },
-        {name: "list", description: "List projects accessible to you"},
+        {
+          name: "list",
+          description: "List projects accessible to you",
+          options: [{name: "--include-archived", description: "Also list archived projects"}],
+        },
         {name: "status", description: "Show the project matched by this directory's git remotes"},
         {name: "get", description: "Get a project by ID, [@]namespace/name, or repository"},
         {
@@ -1993,12 +2195,240 @@ export default {
           ],
         },
         {
+          name: "feedback-widget",
+          description: "Manage a project’s feedback widget",
+          subcommands: [
+            {
+              name: "get",
+              description: "Show whether the widget is on, its script tag, and its allowed origins",
+              options: [{name: "--json", description: "Print JSON output"}],
+            },
+            {
+              name: "enable",
+              description: "Turn the widget on and print its script tag",
+              options: [{name: "--json", description: "Print JSON output"}],
+            },
+            {
+              name: "disable",
+              description: "Turn the widget off; installed script tags stop working",
+              options: [
+                {name: ["-y", "--yes"], description: "Confirm turning the widget off"},
+                {name: "--json", description: "Print JSON output"},
+              ],
+            },
+            {
+              name: "remove-origin",
+              description: "Stop allowing websites to show the widget",
+              options: [{name: "--json", description: "Print JSON output"}],
+            },
+          ],
+        },
+        {
+          name: "archive",
+          description: "Archive a project: its threads stay readable but are archived and cannot be continued, and it is...",
+        },
+        {
+          name: "unarchive",
+          description: "Unarchive a project so threads can be started in it again; its threads stay archived",
+        },
+        {
           name: "delete",
           description: "[alias: rm] Delete a project by ID, [@]namespace/name, or repository",
           options: [{name: ["-y", "--yes"], description: "Confirm deletion"}],
         },
       ],
       options: [{name: "--json", description: "Print JSON output", isPersistent: true}],
+    },
+    {
+      name: "spaces",
+      description: "[alias: space] Create Spaces. To start a thread in a Space, run amp -x or amp -ox with --space.",
+      subcommands: [
+        {
+          name: "create",
+          description: "Create a Space, as New Space does, and print its URL",
+          options: [
+            {
+              name: "--project",
+              description: "The Amp project its threads run in (namespace/name, owner/repo, or repository URL). Omit for a Space without a project.",
+              args: {name: "project"},
+            },
+            {name: "--goal", description: "What the Space is for", args: {name: "goal"}},
+            {
+              name: "--shared-with",
+              description: "Who can see the Space and chat in it. Defaults to your usual sharing.",
+              args: {name: "who"},
+            },
+            {name: "--json", description: "Print the Space as JSON"},
+          ],
+        },
+      ],
+    },
+    {
+      name: "boxes",
+      description: "Deploy apps to boxes and manage your boxes",
+      subcommands: [
+        {
+          name: "deploy",
+          description: "Deploy the current checkout to a Box and save the target in .amp/box-deploy.json",
+          options: [
+            {
+              name: "--on",
+              description: "Machine to deploy onto (defaults to the saved target)",
+              args: {name: "namespace/name"},
+            },
+            {
+              name: "--name",
+              description: "Deployment name and public URL, independent of the machine name",
+              args: {name: "name"},
+            },
+            {
+              name: "--create",
+              description: "Create the selected machine if it does not exist; use your username or a workspace name as the namespace",
+            },
+            {
+              name: "--size",
+              description: "Size of the machine that --create creates (default b1.small)",
+              args: {name: "size"},
+            },
+            {
+              name: "--repo",
+              description: "Git repository to clone (defaults to the current directory's origin)",
+              args: {name: "url"},
+            },
+            {
+              name: "--move",
+              description: "Switch an existing deployment to this repository or app folder, keeping its URL, data, and secrets",
+            },
+            {
+              name: "--branch",
+              description: "Branch to deploy (defaults to the saved target or machine branch)",
+              args: {name: "name"},
+            },
+            {
+              name: "--root",
+              description: "App folder with the .amp/box.yaml to deploy (defaults to the saved target's, then the nearest one)",
+              args: {name: "folder", template: "folders"},
+            },
+            {name: "--port", description: "Public HTTP service port", args: {name: "port"}},
+            {
+              name: "--private",
+              description: "Let only the machine owner, or members of its workspace, open the deployment URL",
+            },
+            {name: "--public", description: "Let anyone open the deployment URL (the default)"},
+            {
+              name: "--widget",
+              description: "Add Amp's review widget to the deployment's pages; on a public deployment it starts hidden",
+            },
+            {name: "--no-widget", description: "Stop adding Amp's review widget"},
+            {
+              name: "--domain",
+              description: "Serve the deployment at this hostname on one of the owner's custom domains",
+              args: {name: "hostname"},
+            },
+            {name: "--no-domain", description: "Serve the deployment at its onamp.dev URL again"},
+            {
+              name: "--take-over",
+              description: "Move the --domain hostname from a thread portal or another deployment to this one",
+            },
+          ],
+        },
+        {name: "deployments", description: "List independent deployments on a machine"},
+        {
+          name: "cancel-deploy",
+          description: "Cancel the deploy in progress, such as one left behind by an interrupted CLI",
+        },
+        {
+          name: "undeploy",
+          description: "Stop one deployment, keeping its checkout and persistent data on disk",
+          options: [
+            {
+              name: "--yes",
+              description: "Confirm stopping this deployment and removing its stored configuration",
+            },
+          ],
+        },
+        {
+          name: "create",
+          description: "Create a machine owned by you (<username>/<name>) or by a workspace you belong to (<workspace>/<name>)",
+          options: [{name: "--size", description: "Machine size (default b1.small)", args: {name: "size"}}],
+        },
+        {name: "list", description: "List accessible machines"},
+        {name: "show", description: "Show a machine"},
+        {
+          name: "exec",
+          description: "Run a command on the machine. Pass one quoted string to use shell syntax.",
+          options: [
+            {
+              name: "--deployment",
+              description: "Run as user in this deployment's live release, without its environment variables",
+              args: {name: "name"},
+            },
+            {
+              name: "--as-app",
+              description: "With --deployment, run as the deployment's own account with its secrets and environment, like its services",
+            },
+            {
+              name: "--timeout",
+              description: "Command timeout: at most 60 seconds, or 3600 with --as-app",
+              args: {name: "seconds"},
+            },
+          ],
+        },
+        {
+          name: "cp",
+          description: "Copy a file to or from a machine, such as amp boxes cp backup.dump alice/site:backup.dump",
+          options: [
+            {
+              name: "--deployment",
+              description: "Resolve the machine path in this deployment's data directory; copied files belong to the deployment",
+              args: {name: "name"},
+            },
+          ],
+        },
+        {
+          name: "delete",
+          description: "Destroy a machine and its stored data",
+          options: [{name: "--yes", description: "Confirm destroying the whole machine"}],
+        },
+        {
+          name: "rename",
+          description: "Rename a machine within its namespace; its deployments keep their URLs, data, and secrets",
+        },
+        {
+          name: "schedule",
+          description: "Run a machine only during a daily window, such as --on 05:00 --off 23:00 --tz Europe/Berlin, to...",
+          options: [
+            {
+              name: "--on",
+              description: "Local time the machine starts each day",
+              args: {name: "HH:MM"},
+            },
+            {
+              name: "--off",
+              description: "Local time the machine stops each day; earlier than --on runs overnight",
+              args: {name: "HH:MM"},
+            },
+            {
+              name: "--tz",
+              description: "IANA time zone of --on and --off, such as Europe/Berlin",
+              args: {name: "zone"},
+            },
+            {name: "--clear", description: "Remove the schedule so the machine runs all the time"},
+          ],
+        },
+        {
+          name: "start",
+          description: "Start a stopped machine now; a schedule stops it again at its next stop time",
+        },
+        {
+          name: "stop",
+          description: "Stop a machine now, keeping its disk and data; a schedule starts it again at its next start time",
+        },
+        {
+          name: "rotate-credential",
+          description: "Invalidate a GCP machine's owner credential now; the machine fetches a new one at its next check-in",
+        },
+      ],
     },
     {name: "oauth-clients", description: "Manage workspace External API OAuth clients"},
     {name: "secrets", description: "Manage environment variables and secrets for orbs and boxes"},
@@ -2151,8 +2581,13 @@ export default {
     },
     {
       name: ["-m", "--mode"],
-      description: "Set the agent mode (low, medium, high, ultra, claude-code, or a plugin mode by key or label...",
+      description: "Set the agent mode (low, medium, high, ultra, claude-code, a model as provider/name, or a plugin...",
       args: {name: "value"},
+    },
+    {
+      name: "--effort",
+      description: "Set the reasoning effort for a new thread on a model (from --model, or a model passed to --mode)...",
+      args: {name: "level"},
     },
     {
       name: "--features",
@@ -2161,7 +2596,7 @@ export default {
     },
     {
       name: "--fast",
-      description: "Run new threads in Fast mode (faster serving for supported models, billed at a premium); alias for --features fast",
+      description: "Run new threads at Fast speed (faster serving for supported models, billed at a premium); alias for --features fast",
     },
     {
       name: "--executor",
@@ -2202,6 +2637,11 @@ export default {
       description: "Disable terminal access from ampcode.com for threads accessed across clients",
     },
     {
+      name: "--model",
+      description: "Run new threads on this model, such as openai/gpt-6-astra (instead of --mode)",
+      args: {name: "provider/name"},
+    },
+    {
       name: ["-x", "--execute"],
       description: "Use execute mode, optionally with user message.",
       args: {name: "message", isOptional: true},
@@ -2229,6 +2669,11 @@ export default {
       name: "--orb-provider",
       description: "With --orb-execute, run the new orb on the workspace or personal orb provider with this name (as...",
       args: {name: "provider"},
+    },
+    {
+      name: "--profile",
+      description: "With --orb-execute, start the new orb's Desktop Chrome with this profile, by name or ID (see `amp profile list`).",
+      args: {name: "profile"},
     },
     {
       name: "--title",
@@ -2265,6 +2710,11 @@ export default {
       description: "Add a label to the thread created or continued by this command. Repeat the flag for multiple labels.",
       args: {name: "label"},
       isRepeatable: true,
+    },
+    {
+      name: "--space",
+      description: "With --execute, add the thread created or continued by this command to this Space (its URL or ID).",
+      args: {name: "space"},
     },
   ],
 };

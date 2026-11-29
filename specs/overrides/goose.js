@@ -1,4 +1,4 @@
-// From goose --help and the help of each subcommand, goose 1.57.0, 2026-11-02.
+// From goose --help and the help of each subcommand, goose 1.61.1, 2026-11-29.
 export default {
   name: "goose",
   subcommands: [
@@ -50,16 +50,15 @@ export default {
         },
         {
           name: "--allowed-origin",
-          description: "Allow an exact Origin value for ACP CORS",
+          description: "Allow an exact Origin value for ACP CORS; may be specified multiple times and replaces the default loopback origins",
           args: {name: "origin"},
-          isRepeatable: true,
         },
         {name: "--enable-scheduler", description: "Enable scheduled recipe execution"},
       ],
     },
     {
-      name: ["session", "s"],
-      description: "Start or resume interactive chat sessions",
+      name: "session",
+      description: "Start or resume interactive chat sessions [alias: s]",
       subcommands: [
         {
           name: "list",
@@ -72,7 +71,7 @@ export default {
             },
             {
               name: "--ascending",
-              description: "Sort sessions by date in ascending order (oldest first). Default is descending order (newest first).",
+              description: "Sort sessions by date in ascending order (oldest first)",
             },
             {
               name: ["-w", "--working_dir"],
@@ -88,16 +87,12 @@ export default {
         },
         {
           name: "remove",
-          description: "Remove sessions. Runs interactively if no ID, name, or regex is provided.",
+          description: "Remove sessions",
           options: [
-            {
-              name: ["-n", "--name"],
-              description: "Specify a name for your chat session",
-              args: {name: "name"},
-            },
+            {name: ["-n", "--name"], description: "Specify a session by name", args: {name: "name"}},
             {
               name: "--session-id",
-              description: "Specify a session ID to resume. Requires --resume.",
+              description: "Specify a session by ID",
               args: {name: "session_id"},
             },
             {
@@ -116,14 +111,10 @@ export default {
           name: "export",
           description: "Export a session",
           options: [
-            {
-              name: ["-n", "--name"],
-              description: "Specify a name for your chat session",
-              args: {name: "name"},
-            },
+            {name: ["-n", "--name"], description: "Specify a session by name", args: {name: "name"}},
             {
               name: "--session-id",
-              description: "Specify a session ID to resume. Requires --resume.",
+              description: "Specify a session by ID",
               args: {name: "session_id"},
             },
             {
@@ -133,7 +124,7 @@ export default {
             },
             {
               name: ["-o", "--output"],
-              description: "Path to save the exported Markdown. If not provided, output will be sent to stdout",
+              description: "Path to save the exported Markdown",
               args: {name: "output"},
             },
             {
@@ -154,14 +145,10 @@ export default {
         {
           name: "diagnostics",
           options: [
-            {
-              name: ["-n", "--name"],
-              description: "Specify a name for your chat session",
-              args: {name: "name"},
-            },
+            {name: ["-n", "--name"], description: "Specify a session by name", args: {name: "name"}},
             {
               name: "--session-id",
-              description: "Specify a session ID to resume. Requires --resume.",
+              description: "Specify a session by ID",
               args: {name: "session_id"},
             },
             {
@@ -178,7 +165,7 @@ export default {
           options: [
             {
               name: "--session-id",
-              description: "Session ID to rename (e.g., '20250921_143022'). If omitted, prompts interactively.",
+              description: "Session ID to rename (e.g., '20250921_143022')",
               args: {name: "session_id"},
             },
             {
@@ -190,16 +177,8 @@ export default {
         },
       ],
       options: [
-        {
-          name: ["-n", "--name"],
-          description: "Specify a name for your chat session",
-          args: {name: "name"},
-        },
-        {
-          name: "--session-id",
-          description: "Specify a session ID to resume. Requires --resume.",
-          args: {name: "session_id"},
-        },
+        {name: ["-n", "--name"], description: "Specify a session by name", args: {name: "name"}},
+        {name: "--session-id", description: "Specify a session by ID", args: {name: "session_id"}},
         {
           name: "--path",
           description: "Legacy parameter for backward compatibility",
@@ -222,7 +201,7 @@ export default {
         },
         {
           name: "--debug",
-          description: "When enabled, shows complete tool responses without truncation and full paths.",
+          description: "When enabled, shows complete tool responses without truncation and full paths",
         },
         {
           name: "--max-tool-repetitions",
@@ -243,13 +222,11 @@ export default {
           name: "--with-extension",
           description: "Add stdio extensions from full commands with environment variables",
           args: {name: "command"},
-          isRepeatable: true,
         },
         {
           name: "--with-streamable-http-extension",
           description: "Add streamable HTTP extensions from a URL",
           args: {name: "url"},
-          isRepeatable: true,
         },
         {
           name: "--with-builtin",
@@ -278,18 +255,22 @@ export default {
       options: [
         {
           name: ["-i", "--instructions"],
-          description: "Path to instruction file containing commands. Use - for stdin.",
+          description: "Path to instruction file containing commands",
           args: {name: "file", template: "filepaths"},
         },
         {
           name: ["-t", "--text"],
-          description: "Input text containing commands for goose. Use this in lieu of the instructions argument.",
+          description: "Input text containing commands for goose",
           args: {name: "text"},
         },
         {
           name: "--recipe",
           description: "Recipe name to get recipe file or the full path of the recipe file that defines a custom agent configuration",
-          args: {name: "recipe", template: "filepaths"},
+          args: [
+            {name: "recipe_name"},
+            {name: "or"},
+            {name: "full_path_to_recipe_file", template: "filepaths"},
+          ],
         },
         {
           name: "--system",
@@ -298,28 +279,18 @@ export default {
         },
         {
           name: "--params",
-          description: "Key-value parameters to pass to the recipe file. Can be specified multiple times.",
+          description: "Key-value parameters to pass to the recipe file",
           args: {name: "KEY=VALUE"},
-          isRepeatable: true,
         },
         {
           name: "--sub-recipe",
           description: "Specify sub-recipes to include alongside the main recipe",
           args: {name: "recipe"},
-          isRepeatable: true,
         },
         {name: "--explain", description: "Show the recipe title, description, and parameters"},
-        {name: "--render-recipe", description: "Print the rendered recipe instead of running it."},
-        {
-          name: ["-n", "--name"],
-          description: "Specify a name for your chat session",
-          args: {name: "name"},
-        },
-        {
-          name: "--session-id",
-          description: "Specify a session ID to resume. Requires --resume.",
-          args: {name: "session_id"},
-        },
+        {name: "--render-recipe", description: "Print the rendered recipe instead of running it"},
+        {name: ["-n", "--name"], description: "Specify a session by name", args: {name: "name"}},
+        {name: "--session-id", description: "Specify a session by ID", args: {name: "session_id"}},
         {
           name: "--path",
           description: "Legacy parameter for backward compatibility",
@@ -331,16 +302,16 @@ export default {
         },
         {
           name: "--no-session",
-          description: "Execute commands without creating or using a session file. Useful for automated runs.",
+          description: "Execute commands without creating or using a session file",
         },
         {
           name: ["-r", "--resume"],
-          description: "Continue from a previous run, maintaining the execution state and context.",
+          description: "Continue from a previous run, maintaining the execution state and context",
         },
         {name: "--stats", description: "Print generation statistics after the run completes"},
         {
           name: "--debug",
-          description: "When enabled, shows complete tool responses without truncation and full paths.",
+          description: "When enabled, shows complete tool responses without truncation and full paths",
         },
         {
           name: "--max-tool-repetitions",
@@ -361,13 +332,11 @@ export default {
           name: "--with-extension",
           description: "Add stdio extensions from full commands with environment variables",
           args: {name: "command"},
-          isRepeatable: true,
         },
         {
           name: "--with-streamable-http-extension",
           description: "Add streamable HTTP extensions from a URL",
           args: {name: "url"},
-          isRepeatable: true,
         },
         {
           name: "--with-builtin",
@@ -378,10 +347,7 @@ export default {
           name: "--no-profile",
           description: "Don't load your default extensions, only use CLI-specified extensions",
         },
-        {
-          name: ["-q", "--quiet"],
-          description: "Quiet mode. Suppress non-response output, printing only the model response to stdout",
-        },
+        {name: ["-q", "--quiet"], description: "Quiet mode"},
         {
           name: "--output-format",
           description: "Output format (text, json, stream-json)",
@@ -409,7 +375,6 @@ export default {
           args: {
             name: "recipe_name",
             description: "recipe name to get recipe file or full path to the recipe file to validate",
-            template: "filepaths",
           },
         },
         {
@@ -420,13 +385,11 @@ export default {
               name: ["-p", "--param"],
               description: "Recipe parameter in key=value format (can be specified multiple times)",
               args: {name: "KEY=VALUE"},
-              isRepeatable: true,
             },
           ],
           args: {
             name: "recipe_name",
             description: "recipe name to get recipe file or full path to the recipe file to generate deeplink",
-            template: "filepaths",
           },
         },
         {
@@ -437,14 +400,9 @@ export default {
               name: ["-p", "--param"],
               description: "Recipe parameter in key=value format (can be specified multiple times)",
               args: {name: "KEY=VALUE"},
-              isRepeatable: true,
             },
           ],
-          args: {
-            name: "recipe_name",
-            description: "recipe name or full path to the recipe file",
-            template: "filepaths",
-          },
+          args: {name: "recipe_name", description: "recipe name or full path to the recipe file"},
         },
         {
           name: "list",
@@ -473,6 +431,17 @@ export default {
       description: "Manage plugins",
       subcommands: [
         {
+          name: "import-server",
+          description: "Import an MCP Registry server.json",
+          options: [
+            {name: "--package", description: "Zero-based package index", args: {name: "package"}},
+            {name: "--remote", description: "Zero-based remote index", args: {name: "remote"}},
+            {name: "--all", description: "Import every package and remote"},
+            {name: "--yes", description: "Confirm enabling the selected extensions"},
+          ],
+          args: {name: "input", description: "Path to server.json, or - for stdin"},
+        },
+        {
           name: "install",
           description: "Install a plugin from a git repository URL",
           options: [
@@ -491,8 +460,8 @@ export default {
       ],
     },
     {
-      name: ["schedule", "sched"],
-      description: "Manage scheduled jobs",
+      name: "schedule",
+      description: "Manage scheduled jobs [alias: sched]",
       subcommands: [
         {
           name: "add",
@@ -517,7 +486,6 @@ export default {
               name: "--params",
               description: "Recipe parameter in KEY=VALUE format (can be specified multiple times)",
               args: {name: "KEY=VALUE"},
-              isRepeatable: true,
             },
           ],
         },
@@ -562,8 +530,8 @@ export default {
       ],
     },
     {
-      name: ["gateway", "gw"],
-      description: "Manage gateways for external platform integrations",
+      name: "gateway",
+      description: "Manage gateways for external platform integrations [alias: gw]",
       subcommands: [
         {name: "status", description: "Show gateway status"},
         {
@@ -642,8 +610,8 @@ export default {
       ],
     },
     {
-      name: ["local-models", "lm"],
-      description: "Manage local inference models",
+      name: "local-models",
+      description: "Manage local inference models [alias: lm]",
       subcommands: [
         {
           name: "search",
@@ -696,83 +664,6 @@ export default {
       description: "Generate the autocompletion script or Nushell module for the specified shell",
       options: [{name: "--bin-name", description: "Provide a custom binary name", args: {name: "bin_name"}}],
       args: {name: "shell", suggestions: ["bash", "elvish", "fish", "powershell", "nu", "zsh"]},
-    },
-    {
-      name: "review",
-      description: "Review the current diff using goose",
-      options: [
-        {
-          name: "--prompt",
-          description: "Path to a Markdown file with a custom base review prompt. Replaces the embedded default prompt",
-          args: {name: "file", template: "filepaths"},
-        },
-        {
-          name: "--model",
-          description: "Default model used for the main review agent and for any check that does not declare its own `model:` in...",
-          args: {name: "model"},
-        },
-        {
-          name: "--provider",
-          description: "Provider for the main review agent",
-          args: {name: "provider"},
-        },
-        {
-          name: "--override-model",
-          description: "Force every discovered check to use this model, regardless of the check's own `model:` field",
-          args: {name: "model"},
-        },
-        {
-          name: "--turn-limit",
-          description: "Default `turn-limit` for orchestrated main-pass subprocesses and for checks that do not declare their own",
-          args: {name: "n"},
-        },
-        {
-          name: "--dry-run",
-          description: "Print the assembled review prompt and discovered checks instead of running the review",
-        },
-        {
-          name: ["-q", "--quiet"],
-          description: "Suppress non-result output from the underlying agent",
-        },
-        {
-          name: "--no-orchestrate",
-          description: "Disable the Rust-driven parallel orchestrator and fall back to the single-prompt path that asks the main...",
-        },
-        {
-          name: ["-i", "--instructions"],
-          description: "Additional free-form instructions to prepend to the review",
-          args: {name: "text"},
-        },
-        {
-          name: ["-f", "--files"],
-          description: "Restrict the review to a specific set of files",
-          args: {name: "file", isVariadic: true, template: "filepaths"},
-        },
-        {
-          name: ["-c", "--check-filter"],
-          description: "Only run checks whose `name` matches one of these",
-          args: {name: "name", isVariadic: true},
-        },
-        {
-          name: ["-s", "--check-scope"],
-          description: "Alternate directory to search for `.agents/checks/*.md` instead of the repo root",
-          args: {name: "dir", template: "folders"},
-        },
-        {
-          name: "--checks-only",
-          description: "Skip the main correctness pass and only run check subagents. Mirrors `amp review --checks-only`",
-        },
-        {
-          name: "--summary-only",
-          description: "Print only the diff summary; skip the full review. Mirrors `amp review --summary-only`",
-        },
-        {name: "--severity", description: "Minimum severity to display", args: {name: "level"}},
-      ],
-      args: {
-        name: "range",
-        description: "Diff range to review (e.g. \"main...HEAD\"). Defaults to the working tree vs HEAD",
-        isOptional: true,
-      },
     },
   ],
   options: [
